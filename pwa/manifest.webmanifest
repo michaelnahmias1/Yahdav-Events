@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "מלאי וציוד לאירועים",
+  "short_name": "מלאי וציוד",
+  "description": "ניהול מלאי של קייטרינג, תאריכי תפוגה, ציוד לאירועים, סידור עבודה והזמנות לספקים.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "categories": ["business", "productivity"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "תפוגה קרובה", "url": "./?go=exp", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "אירועים וציוד", "url": "./?go=ev", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "הזמנות לחם ומפות", "url": "./?go=brd", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "מחשבון שתייה וקינוחים", "url": "./?go=calc", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "icons/screen-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "המסך הראשי" },
+    { "src": "icons/screen-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "המסך הראשי" }
+  ]
+}
