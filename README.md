@@ -12,7 +12,7 @@
 אם הקובץ פגום או נקטע באמצע, הוא לא עולה והגרסה הקודמת ממשיכה לעבוד.
 לחזרה לגרסה קודמת מעלים שוב את הקובץ הישן (אם התוכן זהה לקובץ שכבר קיים כאן באותו שם, מעלים אותו בשם אחר).
 
-**לא למחוק:** התיקייה `pwa` והקבצים `build.js`, `vercel.json`, `config.js`, `migrate-local.js`.
+**לא למחוק:** התיקיות `pwa` ו-`db` והקבצים `build.js`, `vercel.json`, `config.js`, `migrate-local.js`.
 
 </div>
 
@@ -20,3 +20,4 @@
 
 `node build.js` picks the newest app file, adds the PWA from `pwa/` and writes the site to `dist/`; Vercel runs it on every deploy.
 `pwa/db.js` replaces the app's own `makeDb` with one that caches data and queues changes offline.
+`pwa/tik.html` is the client-files page (managers with a code, couples with a personal link). Its table and functions are in `db/client-files.sql`; the home tile stays hidden until that file has been run in Supabase.

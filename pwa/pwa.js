@@ -4,6 +4,7 @@
 (() => {
 const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const el = (tag, id, html) => { const e = document.createElement(tag); e.id = id; e.innerHTML = html || ""; return e };
+const get = (f, d) => { try { return f() } catch (e) { return d } };
 const part = (name, f) => { try { f() } catch (e) { console.warn("pwa: " + name, e) } };
 if (app) document.documentElement.classList.add("pwa-app");
 
@@ -41,6 +42,18 @@ part("service worker", () => {
   });
 });
 
+// Client files live on their own page (tik.html). The tile appears once db/client-files.sql has been run.
+part("client files", () => {
+  const home = document.getElementById("home"), C = window.APP_CONFIG || {}, KEY = "yf-ready";
+  if (!home || !C.SUPABASE_URL) return;
+  const tile = el("button", "pwa-clients", '<span class="ic">💍</span><span class="t"><b>תיקי לקוחות</b><small>תפריט, הושבה, סיכום והזמנת מטבח</small></span>');
+  tile.type = "button"; tile.className = "tile w"; tile.style.setProperty("--c", "#7a1020"); tile.hidden = !get(() => localStorage.getItem(KEY));
+  tile.onclick = () => { location.href = "tik.html" };
+  home.insertBefore(tile, home.querySelector(".tile.w"));
+  if (tile.hidden) fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/cf_ready", { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: "{}" })
+    .then(r => r.ok ? r.json() : false).then(ok => { if (ok === true) { tile.hidden = false; localStorage.setItem(KEY, "1") } }).catch(() => {});
+});
+
 part("install", () => {
   const home = document.getElementById("home");
   if (app || !home) return;
@@ -61,8 +74,7 @@ part("install", () => {
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-// The app's own state, read defensively: these are globals of the app file.
-const get = (f, d) => { try { return f() } catch (e) { return d } };
+// The app's own state is read defensively: these are globals of the app file.
 const after = (name, f) => {
   const old = window[name];
   if (typeof old === "function") window[name] = function () { const r = old.apply(this, arguments); part(name, f); return r };
