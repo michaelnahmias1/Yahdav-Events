@@ -20,4 +20,4 @@
 
 `node build.js` picks the newest app file, adds the PWA from `pwa/` and writes the site to `dist/`; Vercel runs it on every deploy.
 `pwa/db.js` replaces the app's own `makeDb` with one that caches data and queues changes offline.
-`pwa/tik.html` is the client-files page (managers with a code, couples with a personal link). Its table and functions are in `db/client-files.sql`; the home tile stays hidden until that file has been run in Supabase.
+`pwa/tik.html` is the client-files page (managers with a code, couples with a personal link). Its table and functions are in `db/setup.sql`; the home tile stays hidden until that file has been run in Supabase. The same file closes the `docs` table: the app then reads and writes through `app_pull`/`app_push` with the team code, which only `pwa/db.js` knows how to do.

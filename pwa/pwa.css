@@ -10,3 +10,11 @@
 html.pwa-app{overscroll-behavior-y:contain}
 [id^=pwa-][hidden]{display:none!important}
 .tile #pwa-ios b{font-size:inherit}
+html.app-wait body>*,html.app-locked body>*:not(#pwa-lock){display:none!important}
+#pwa-lock{display:none}
+html.app-locked #pwa-lock{display:grid;gap:14px;max-width:360px;margin:0 auto;padding:12vh 20px 40px;text-align:center}
+html.app-locked,html.app-locked body{background:#fff!important}
+#pwa-lock img{width:72px;margin:0 auto}
+#pwa-lock h1{margin:0;font-size:24px;color:#6b0b17}#pwa-lock p{margin:0;color:#5d4a4d;font-size:16px}#pwa-lock .bad{color:#a93226;font-weight:600}
+#pwa-lock input{min-height:50px;padding:10px 14px;border:1px solid #6d5a5d;border-radius:12px;background:#fff;color:#1d1d1b;font:inherit;font-size:17px;text-align:center;width:100%;box-sizing:border-box}
+#pwa-lock button{min-height:50px;border:0;border-radius:12px;background:#7a1020;color:#fff;font:inherit;font-weight:700}

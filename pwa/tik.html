@@ -472,7 +472,7 @@ const blank=o=>({id:Math.random().toString(36).slice(2)+Math.random().toString(3
 const TOK=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||"",CP=!!TOK,CFG=window.APP_CONFIG||{};
 const CK=["pick","vr","desm","veg","mnote","lin","flax","times","seat","per","snote","ex","note","done","plan"],MK=[...CK,"names","date","place","guests","phone","phone2","qty","out","taste","misc","kn","ttl","xl","adds","rx"];
 const ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
-const PEND="yf-pend-"+(TOK||"m");let code=ls("yf-code")||"",gate="",stT=0,pushT=0,busy=false;const snap=new Map;
+const PEND="yf-pend-"+(TOK||"m");const appCode=()=>{try{return localStorage.getItem("app-code")||""}catch(_){return""}};let code=ls("yf-code")||(CP?"":appCode()),own=!!ls("yf-code"),gate="",stT=0,pushT=0,busy=false;const snap=new Map;
 const api=async(fn,b={})=>{const x=await fetch(CFG.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)});const t=await x.text();if(!x.ok){let m="";try{m=JSON.parse(t).message}catch(_){}throw{status:x.status,message:m||"server"}}return t?JSON.parse(t):null};
 const status=(t,bad)=>{const n=$("#sv");clearTimeout(stT);n.textContent=t;n.className=bad?"bad":"";n.hidden=!t;if(t&&!bad)stT=setTimeout(()=>n.hidden=true,1800)};
 // מה שמגיע מהשרת עובר ניקוי, כי את חלקו כתב מי שמחזיק בקישור
@@ -500,7 +500,7 @@ let first=true;
 const load=async()=>{try{if(CP){const d=await api("cf_get",{p_token:TOK});if(!d){msg("הקישור לא פעיל. בקשו מאיתנו קישור חדש.");return}
 const n=norm("me",TOK,d);take([n]);if(first)V={v:"couple",id:"me",s:n.done?"sum":"menu"}}
 else{if(!code)return lock();take((await api("cf_list",{p_code:code})).map(x=>norm(x.id,x.token,x.data)));if(first)Object.entries(O1(ls(PEND))).forEach(([id,p])=>{if(p&&p.names&&!F.some(f=>f.id===id))F.push(norm(id,"",p))})}
-if(first){first=false;R(1);save()}}catch(er){if(er.message==="bad_code")return lock("הקוד לא נכון.");if(first)msg(er.status===404?"תיקי הלקוחות עוד לא הופעלו במאגר.":"אין חיבור. בודקים את האינטרנט ומנסים שוב.")}};
+if(first){first=false;R(1);save()}}catch(er){if(er.message==="bad_code")return lock(own?"הקוד לא נכון.":"");if(first)msg(er.status===404?"תיקי הלקוחות עוד לא הופעלו במאגר.":"אין חיבור. בודקים את האינטרנט ומנסים שוב.")}};
 // ממזג את מה שהגיע מהשרת בלי לדרוס שינוי שעוד לא נשמר
 const take=l=>{const a=document.activeElement;if(!first&&(!$("#qm").hidden||a&&a.matches("input,textarea,select")||skmv>=0||skpl))return;let ch=false;const ids=new Set(l.map(f=>f.id));for(const n of l){const f=F.find(x=>x.id===n.id);if(!f){F.push(n);mark(n);over(n);ch=true;continue}const d=new Set(dirty(f));f.token=n.token;const s=snap.get(f.id)||{};(CP?[...CK,"names","date","place","guests"]:MK).forEach(k=>{if(d.has(k))return;if(j(k==="plan"?cleanPlan(f[k]):f[k])!==j(n[k])){f[k]=n[k];ch=true}if(KS.includes(k))s[k]=j(f[k])});snap.set(f.id,s)}
 const w=F.length;F=F.filter(f=>ids.has(f.id)||!snap.has(f.id));if(F.length!==w)ch=true;if(!first&&ch)R()};
@@ -520,7 +520,7 @@ const paid=(g,n)=>g.i.find(i=>i.n===n)?.p;
 let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
 
 const gateV=()=>`<header><img src="${LOGO}" alt="יחדיו אירועים"><h1>תיקי לקוחות</h1></header><main><form id="cdf" class="form"><p class="mu" style="margin:0">הכניסה למנהלים בלבד. מכניסים את הקוד פעם אחת בכל מכשיר.</p>${gate?`<p class="warn">${e(gate)}</p>`:""}<label for="cd">קוד מנהלים<input id="cd" type="password" autocomplete="current-password" required></label><button class="go">כניסה</button></form><a class="lk" href="./">לאפליקציה הראשית</a></main>`;
-document.addEventListener("submit",v=>{if(v.target.id!=="cdf")return;v.preventDefault();code=$("#cd").value.trim();ls("yf-code",code);gate="";V={v:"list"};first=true;F=[];snap.clear();load()});
+document.addEventListener("submit",v=>{if(v.target.id!=="cdf")return;v.preventDefault();code=$("#cd").value.trim();ls("yf-code",code);own=true;gate="";V={v:"list"};first=true;F=[];snap.clear();load()});
 const list=()=>`<header><img src="${LOGO}" alt="יחדיו אירועים"><h1>תיקי לקוחות</h1></header><main>
 <a class="lk" style="display:inline-block;padding:10px 0" href="./">לאפליקציה הראשית</a>
 <button class="go" data-a="new">פתיחת תיק חדש</button>

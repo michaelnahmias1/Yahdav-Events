@@ -1,9 +1,15 @@
 // Data layer. Shared mode keeps a full copy of the data and a queue of unsent changes in
 // IndexedDB, so the app opens and can be edited offline; the queue is sent when back online.
+// Once db/setup.sql has been run the docs table is closed, and data is read and written through
+// app_pull/app_push with the team code. Until a code is entered the page is covered (html.app-locked).
 // The app file carries its own simpler makeDb; this one is loaded first and takes its place.
 (function () {
 const C = window.APP_CONFIG || {}, shared = !!(C.SUPABASE_URL && C.SUPABASE_KEY);
 window.APP_MODE = shared ? "shared" : "local";
+const LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) || "" : v ? localStorage.setItem(k, v) : localStorage.removeItem(k) } catch (e) { return "" } };
+let code = LS("app-code");
+const cover = v => { document.documentElement.classList.toggle("app-locked", v); if (v) document.documentElement.classList.remove("app-wait"); window.dispatchEvent(new Event("app-lock")) };
+if (shared && !code) LS("app-lock") ? cover(true) : document.documentElement.classList.add("app-wait");
 window.dbStatus = { online: true, pending: 0, error: "" };
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -64,7 +70,7 @@ const makeDb = function () {
   } else write = sharedStore();
 
   function sharedStore() {
-    const url = C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/docs";
+    const rest = C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/", url = rest + "docs";
     const H = { apikey: C.SUPABASE_KEY, Authorization: "Bearer " + C.SUPABASE_KEY, "Content-Type": "application/json" };
     const server = new Map();  // "col/id" -> last version known to be on the server
     const pend = new Map();    // "col/id" -> {col, id, base, data, sent}: changes not confirmed yet
@@ -142,7 +148,7 @@ const makeDb = function () {
         if (await adopt()) { await new Promise(r => setTimeout(r, 300)); await adopt() }
       } catch (e) { console.warn("offline storage", e) }
       loaded = true;
-      if (server.size || pend.size) { ready = true; Object.keys(ls).forEach(emit) }
+      if (server.size || pend.size) { document.documentElement.classList.remove("app-wait"); ready = true; Object.keys(ls).forEach(emit) }
       status({});
     }
 
@@ -151,17 +157,33 @@ const makeDb = function () {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
       try {
         const r = await fetch(u, { ...opt, signal: ac.signal, cache: "no-store" }), body = await r.text();
-        if (!r.ok) { const e = new Error("HTTP " + r.status + " " + body.slice(0, 200)); e.http = r.status; throw e }
+        if (!r.ok) {
+          const e = new Error("HTTP " + r.status + " " + body.slice(0, 200)); e.http = r.status;
+          // The table is closed (no code yet), or the code was changed.
+          if (code ? /bad_code/.test(body) : r.status === 401 || r.status === 403) { e.lock = true; code = ""; LS("app-code", ""); LS("app-lock", "1"); cover(true) }
+          throw e;
+        }
         return body;
       } finally { clearTimeout(t) }
     }
+
+    const rpc = (fn, b) => call(rest + "rpc/" + fn, { method: "POST", headers: H, body: JSON.stringify(b) });
+    const getRows = async after => JSON.parse(await (code ? rpc("app_pull", { p_code: code, p_after: after })
+      : call(url + "?select=col,id,data,updated_at&order=updated_at.asc&limit=1000&updated_at=gt." + encodeURIComponent(after), { headers: H })));
+    const putRow = (n, id, d) => code ? rpc("app_push", { p_code: code, p_col: n, p_id: id, p_data: d })
+      : call(url + "?on_conflict=col,id", { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ col: n, id, data: d }]) });
+    window.appUnlock = async c => {
+      if (await rpc("app_open", { p_code: c }) !== "true") return false;
+      code = c; LS("app-code", c); cover(false); sync();
+      return true;
+    };
 
     // The first pull of a session fetches everything, later ones only what changed.
     async function pull() {
       const full = !since, seen = new Set();
       let cursor = since || "1970-01-01T00:00:00+00:00", rows;
       do {
-        rows = JSON.parse(await call(url + "?select=col,id,data,updated_at&order=updated_at.asc&limit=1000&updated_at=gt." + encodeURIComponent(cursor), { headers: H }));
+        rows = await getRows(cursor);
         const cols = new Set(), keys = [];
         for (const x of rows) {
           const k = x.col + "/" + x.id, d = x.data || { _deleted: true };
@@ -195,8 +217,8 @@ const makeDb = function () {
         const d = p.sent = p.data;
         await tx((docs, box) => saveEntry(box, k));
         try {
-          await call(url + "?on_conflict=col,id", { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ col: p.col, id: p.id, data: d }]) });
-        } catch (e) { if (!e.http) throw e; error = e.message; continue }
+          await putRow(p.col, p.id, d);
+        } catch (e) { if (!e.http || e.lock) throw e; error = e.message; continue }
         if (d._deleted) server.delete(k); else server.set(k, d);
         if (p.data === d) pend.delete(k); else { p.base = d; p.sent = null }
         await tx((docs, box) => { if (d._deleted) docs.delete(k); else docs.put({ col: p.col, id: p.id, data: d }, k); saveEntry(box, k) });
@@ -206,15 +228,17 @@ const makeDb = function () {
     }
 
     async function once() {
-      if (navigator.onLine === false) return status({ online: false });
+      if (!code && document.documentElement.classList.contains("app-locked")) return;
+      if (navigator.onLine === false) { document.documentElement.classList.remove("app-wait"); return status({ online: false }) }
       try {
         await adopt();
         await pull();
         status({ online: true, error: await push() });
       } catch (e) {
+        if (e.lock) return;
         console.warn("sync", e.message);
         status(e.http ? { online: true, error: e.message } : { online: false });
-      }
+      } finally { document.documentElement.classList.remove("app-wait") }
     }
     const sync = () => {
       if (running) { again = true; return running }

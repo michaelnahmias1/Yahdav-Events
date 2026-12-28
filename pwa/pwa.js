@@ -11,6 +11,18 @@ if (app) document.documentElement.classList.add("pwa-app");
 const bar = el("div", "pwa-bar");
 document.body.append(bar);
 
+part("lock", () => {
+  if (!window.appUnlock) return;
+  const f = el("form", "pwa-lock", '<img src="icons/icon-192.png" alt=""><h1>יחדיו אירועים</h1><p>הכניסה לצוות בלבד. מכניסים את הקוד פעם אחת בכל מכשיר.</p><input id="pwa-code" type="password" autocomplete="current-password" aria-label="קוד כניסה" required><button>כניסה</button><p class="bad" role="alert"></p>');
+  document.body.append(f);
+  const say = t => { f.querySelector(".bad").textContent = t };
+  f.onsubmit = async e => {
+    e.preventDefault(); say("");
+    try { if (!await appUnlock(f.querySelector("input").value.trim())) say("הקוד לא נכון.") }
+    catch (x) { say("אין חיבור. בודקים את האינטרנט ומנסים שוב.") }
+  };
+});
+
 part("connection status", () => {
   const net = el("div", "pwa-net"); net.hidden = true; net.setAttribute("role", "status"); bar.append(net);
   let timer = 0;
@@ -42,7 +54,7 @@ part("service worker", () => {
   });
 });
 
-// Client files live on their own page (tik.html). The tile appears once db/client-files.sql has been run.
+// Client files live on their own page (tik.html). The tile appears once db/setup.sql has been run.
 part("client files", () => {
   const home = document.getElementById("home"), C = window.APP_CONFIG || {}, KEY = "yf-ready";
   if (!home || !C.SUPABASE_URL) return;
