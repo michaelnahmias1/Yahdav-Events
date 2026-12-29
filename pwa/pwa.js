@@ -154,6 +154,29 @@ part("client files in the calendar", () => {
     get(() => l.length ? localStorage.setItem(CACHE, JSON.stringify(l)) : localStorage.removeItem(CACHE));
     if (JSON.stringify(l) !== old) calR();
   };
+  const s = v => typeof v === "string" || typeof v === "number" ? String(v) : "";
+  const brief = rows => keep(rows.map(x => ({ id: s(x.id), names: s(x.data && x.data.names).trim(), date: s(x.data && x.data.date), place: s(x.data && x.data.place), guests: s(x.data && x.data.guests), done: !!(x.data && x.data.done) }))
+    .filter(f => f.id && f.names && iso(f.date)).sort((a, b) => a.date.localeCompare(b.date) || a.names.localeCompare(b.names, "he")));
+
+  // Until cf_summary is installed, a manager's device copies the summaries (no phones, links or
+  // kitchen fields) to the shared "cfsum" collection, and the team code reads them from there.
+  // tik.html does the same after a change; "yf-sum" holds a hash of what was last copied.
+  const SUM = ["pick", "vr", "desm", "veg", "mnote", "lin", "flax", "times", "seat", "per", "snote", "ex", "note", "done", "plan", "names", "date", "place", "guests"];
+  const canon = x => Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).filter(k => k !== "_w").sort().map(k => [k, canon(x[k])])) : x;
+  const text = d => JSON.stringify(canon(Object.fromEntries(SUM.filter(k => d && d[k] != null).map(k => [k, d[k]]))));
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + "." + h };
+  let copies = null, rows = null, team2 = false;
+  const publish = () => {
+    if (!rows || !copies) return;
+    const l = rows.filter(x => s(x.data && x.data.names).trim()), have = copies, seen = {};
+    rows = null;
+    l.forEach(x => { const t = text(x.data); seen[x.id] = hash(t); if (!have.has(x.id) || text(have.get(x.id)) !== t) db.doc("cfsum/" + x.id).set(JSON.parse(t)).catch(() => {}) });
+    have.forEach((d, id) => { if (!(id in seen)) db.doc("cfsum/" + id).delete().catch(() => {}) });
+    get(() => localStorage.setItem("yf-sum", JSON.stringify(seen)));
+  };
+  const shared = () => { if (team2 && copies) brief([...copies].map(([id, data]) => ({ id, data }))) };
+  get(() => db.collection("cfsum").onSnapshot(q => { copies = new Map(q.docs.map(d => [d.id, d.data()])); publish(); shared() }));
+
   const load = async () => {
     const team = get(() => localStorage.getItem("app-code"), "") || code();
     let c = team;
@@ -162,14 +185,17 @@ part("client files in the calendar", () => {
     try {
       const ask = fn => fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: c }) });
       let r = await ask("cf_summary");
-      if (r.status === 404) { c = code(); r = await ask("cf_list") }
-      if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = team; keep([]) } return }
-      const s = v => typeof v === "string" || typeof v === "number" ? String(v) : "";
-      keep((await r.json()).map(x => ({ id: s(x.id), names: s(x.data && x.data.names).trim(), date: s(x.data && x.data.date), place: s(x.data && x.data.place), guests: s(x.data && x.data.guests), done: !!(x.data && x.data.done) }))
-        .filter(f => f.id && f.names && iso(f.date)).sort((a, b) => a.date.localeCompare(b.date) || a.names.localeCompare(b.names, "he")));
+      const old = r.status === 404;
+      if (old) { c = code(); r = await ask("cf_list") }
+      if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = team; if (old) { team2 = true; shared() } else keep([]) } return }
+      const l = await r.json();
+      brief(l);
+      if (old) { rows = l; publish() }
     } catch (e) {}
   };
   after("calR", () => { draw(); load() });
+  setTimeout(load, 3000);
+  setInterval(() => { if (!document.hidden) load() }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && box.offsetParent) load() });
   // Coming back from a summary: open the calendar on the day it was opened from.
   const day = get(() => sessionStorage.getItem(DAY), "");
