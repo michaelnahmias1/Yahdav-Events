@@ -18,3 +18,6 @@ html.app-locked,html.app-locked body{background:#fff!important}
 #pwa-lock h1{margin:0;font-size:24px;color:#6b0b17}#pwa-lock p{margin:0;color:#5d4a4d;font-size:16px}#pwa-lock .bad{color:#a93226;font-weight:600}
 #pwa-lock input{min-height:50px;padding:10px 14px;border:1px solid #6d5a5d;border-radius:12px;background:#fff;color:#1d1d1b;font:inherit;font-size:17px;text-align:center;width:100%;box-sizing:border-box}
 #pwa-lock button{min-height:50px;border:0;border-radius:12px;background:#7a1020;color:#fff;font:inherit;font-weight:700}
+.pwa-files{display:grid;gap:8px;margin-bottom:10px}
+.pwa-files button{display:block;width:100%;text-align:start;padding:13px 14px;border:1px solid var(--ln);border-inline-start:5px solid #2f6fb5;border-radius:14px;background:var(--card);color:var(--tx);font:inherit}
+.pwa-files b{display:block;font-size:17px}.pwa-files small{color:var(--mu);font-size:14px}

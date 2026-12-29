@@ -506,11 +506,11 @@ busy=false;if(!ok){status("לא נשמר, מנסה שוב",1);pushT=setTimeout(p
 const lock=m=>{code="";ls("yf-code",null);gate=m||"";V={v:"code"};R(1)};
 const msg=t=>$("#app").innerHTML=`<header><img src="${LOGO}" alt="יחדיו אירועים"></header><main><p class="warn">${t}</p><button class="go" data-a="again">ניסיון חוזר</button></main>`;
 const over=f=>{const p=O1(ls(PEND))[f.id];if(p&&!(CP&&f.done)&&dirty(f).length===0)KS.forEach(k=>{if(k in p)f[k]=p[k]});return f};
-let first=true;
+let first=true,CAL=false; // CAL: התיק נפתח מתוך היומן
 const load=async()=>{try{if(CP){const d=await api("cf_get",{p_token:TOK});if(!d){msg("הקישור לא פעיל. בקשו מאיתנו קישור חדש.");return}
 const n=norm("me",TOK,d);take([n]);if(first)V={v:"couple",id:"me",s:n.done?"sum":"menu"}}
 else{if(!code)return lock();take((await api("cf_list",{p_code:code})).map(x=>norm(x.id,x.token,x.data)));if(first)Object.entries(O1(ls(PEND))).forEach(([id,p])=>{if(p&&p.names&&!F.some(f=>f.id===id))F.push(norm(id,"",p))})}
-if(first){first=false;R(1);save()}}catch(er){if(er.message==="bad_code")return lock(own?"הקוד לא נכון.":"");if(first)msg(er.status===404?"תיקי הלקוחות עוד לא הופעלו במאגר.":"אין חיבור. בודקים את האינטרנט ומנסים שוב.")}};
+if(first){first=false;const h=CP?0:location.hash.match(/^#f=([^&]+)$/);if(h){history.replaceState(null,"",location.pathname+location.search);const x=decodeURIComponent(h[1]);if(F.some(f=>f.id===x)){V={v:"mgr",id:x};CAL=true}}R(1);save()}}catch(er){if(er.message==="bad_code")return lock(own?"הקוד לא נכון.":"");if(first)msg(er.status===404?"תיקי הלקוחות עוד לא הופעלו במאגר.":"אין חיבור. בודקים את האינטרנט ומנסים שוב.")}};
 // ממזג את מה שהגיע מהשרת בלי לדרוס שינוי שעוד לא נשמר
 const take=l=>{const a=document.activeElement;if(!first&&(!$("#qm").hidden||a&&a.matches("input,textarea,select")||skmv>=0||skpl))return;let ch=false;const ids=new Set(l.map(f=>f.id));for(const n of l){const f=F.find(x=>x.id===n.id);if(!f){F.push(n);mark(n);over(n);ch=true;continue}const d=new Set(dirty(f));f.token=n.token;const s=snap.get(f.id)||{};(CP?[...CK,"names","date","place","guests"]:MK).forEach(k=>{if(d.has(k))return;if(j(k==="plan"?cleanPlan(f[k]):f[k])!==j(n[k])){f[k]=n[k];ch=true}if(KS.includes(k))s[k]=j(f[k])});snap.set(f.id,s)}
 const w=F.length;F=F.filter(f=>ids.has(f.id)||!snap.has(f.id));if(F.length!==w)ch=true;if(!first&&ch)R()};
@@ -543,12 +543,12 @@ ${F.length>3?`<input id="q" type="search" placeholder="חיפוש לפי שם א
 const files=q=>{const l=F.filter(f=>(f.names+f.place).includes(q)).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));return l.length?l.map(f=>`<button class="file" data-a="open" data-x="${e(f.id)}"><b>${e(f.names)}</b><span>${e(dt(f.date))}${f.place?" · "+e(f.place):""}${f.guests?" · "+e(f.guests)+" מוזמנים":""}</span><i><u style="width:${pct(f)}%"></u></i><small>${f.done?"הזוג אישר ושלח":pct(f)+"% מולא"}</small></button>`).join(""):`<p class="mu">אין תיקים להצגה. פותחים תיק חדש עם שמות הזוג והתאריך.</p>`};
 const fld=(k,l,t="text",x="")=>`<label for="f-${k}">${l}<input id="f-${k}" data-f="${k}" type="${t}" value="${e(cur()?.[k])}" ${x}></label>`;
 const edit=()=>`${top(cur().names||"תיק חדש","list")}<main><div class="form">${fld("names","שמות הזוג","text",'placeholder="למשל: נועה ואיתי"')}${fld("date","תאריך האירוע","date")}${fld("place","מקום האירוע","text",'list="pl"')}<datalist id="pl"><option value="כפר עציון"><option value="אולם טדי"></datalist>${fld("guests","מספר מוזמנים","number",'min="1" inputmode="numeric"')}${fld("phone","טלפון 1","tel")}${fld("phone2","טלפון 2","tel")}</div><button class="go" data-a="sw">שמירה ושליחת הקישור בוואטסאפ</button><button class="sec" data-a="mgr">שמירה ופתיחת התיק</button><button class="lk del" data-a="del">מחיקת התיק</button></main>`;
-const top=(t,b)=>`<div class="top"><button data-a="${b}" aria-label="חזרה">חזרה</button><b>${e(t)}</b></div>`;
+const top=(t,b)=>`<div class="top"><button data-a="${b}">${b==="cal"?"חזרה ליומן":"חזרה"}</button><b>${e(t)}</b></div>`;
 const TABS=[["sum","סיכום"],["kit","הזמנת מטבח"]]; // הזמנת מפות מוסתרת בינתיים: ["lau","הזמנת מפות"];
 // מספרי הטלפון שבתיק, בצורה שוואטסאפ מקבל. מספר לא תקין לא נכנס
 const waN=p=>{let d=String(p||"").replace(/[^\d+]/g,"");d=d.startsWith("+")?d.slice(1):d.startsWith("00")?d.slice(2):d.startsWith("0")?"972"+d.slice(1):d;d=d.replace(/^9720/,"972");return/^972\d{8,9}$/.test(d)||/^(?!972)[1-9]\d{9,14}$/.test(d)?d:""};
 const waP=f=>[f.phone,f.phone2].map(p=>({p:String(p||"").trim(),w:waN(p)})).filter((x,i,a)=>x.w&&a.findIndex(y=>y.w===x.w)===i);
-const mgr=()=>{const f=cur(),t=TABS.some(x=>x[0]===V.tab)?V.tab:"sum";return`${top(f.names,"list")}<main>
+const mgr=()=>{const f=cur(),t=TABS.some(x=>x[0]===V.tab)?V.tab:"sum";return`${top(f.names,CAL?"cal":"list")}<main>
 <div class="head"><h2>${e(dt(f.date))}</h2><p>${e(f.place)}${f.guests?" · "+e(f.guests)+" מוזמנים":""}</p>${[f.phone,f.phone2].filter(Boolean).map(p=>`<p><a href="tel:${e(p.replace(/[^\d+]/g,""))}" dir="ltr">${e(p)}</a></p>`).join("")}<i><u style="width:${pct(f)}%"></u></i></div>
 ${waP(f).map((x,i)=>`<button class="go" id="wa${i}" data-a="wa" data-x="${e(x.w)}" style="margin-bottom:0">שליחת הקישור בוואטסאפ ל-<bdi dir="ltr" style="white-space:nowrap">${e(x.p)}</bdi></button>`).join("")}<button class="${waP(f).length?"lk del":"go"}" data-a="lnk" style="margin-bottom:0">${waP(f).length?"שליחה בדרך אחרת":"שליחת הקישור לזוג"}</button><div class="two"><button class="sec" data-a="couple">מסך הזוג</button><button class="sec" data-a="edit">פרטי האירוע</button></div>
 ${f.done?`<p class="ok">הזוג אישר ושלח ב-${e(f.done)}. הבחירות נעולות. <button class="lk" data-a="unlock">פתיחה לעריכה</button></p>`:""}
@@ -745,7 +745,7 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("הועת�
 const lnkT=f=>`${f.names}, זה הקישור לבחירות שלכם לאירוע:`;
 let arm=0;
 const A={
-again(){location.reload()},
+again(){location.reload()},cal(){location.href="./?go=ev"},
 async tok(f){if(!f.token)await push();for(let i=0;i<32&&!f.token;i++)await new Promise(r=>setTimeout(r,250));if(!f.token)toast("התיק עוד לא נשמר. בודקים את החיבור ומנסים שוב");return!!f.token},
 async wa(w){const f=cur();if(!await A.tok(f))return;const u="https://wa.me/"+w+"?text="+encodeURIComponent(lnkT(f)+"\n"+link(f));if(!window.open(u,"_blank"))location.href=u},
 async sw(){const f=cur();if(!f.names.trim()){A.mgr();return}const l=waP(f);if(!l.length){toast(String(f.phone+f.phone2).trim()?"מספר הטלפון לא תקין":"חסר מספר טלפון");$("#f-phone")?.focus();return}A.mgr();await A.wa(l[0].w)},

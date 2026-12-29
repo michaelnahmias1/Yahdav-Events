@@ -101,6 +101,79 @@ part("badge", () => {
   });
 });
 
+// Client files in the event calendar. Only a device holding the manager code gets them from the server.
+part("client files in the calendar", () => {
+  const C = window.APP_CONFIG || {}, box = document.getElementById("cal"), CACHE = "yf-cal", DAY = "yf-cal-day", COLOR = "#2f6fb5";
+  if (!box || !C.SUPABASE_URL || typeof window.calR !== "function") return;
+  const code = () => get(() => JSON.parse(localStorage.getItem("yf-code")), "") || get(() => localStorage.getItem("app-code"), "") || "";
+  const iso = d => /^\d{4}-\d\d-\d\d$/.test(d);
+  let files = get(() => JSON.parse(localStorage.getItem(CACHE)), null) || [], last = 0, denied = "";
+  if (!Array.isArray(files)) files = [];
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e };
+  const on = d => files.filter(f => f.date === d);
+
+  const draw = () => {
+    const sel = get(() => clsel, ""), pre = get(() => cly + "-" + String(clm + 1).padStart(2, "0") + "-", "");
+    if (!files.length || !pre) return;
+    box.querySelectorAll(".calg [data-d]").forEach(b => {
+      if (!on(b.dataset.d).length) return;
+      const u = make("u"); u.style.background = COLOR; (b.querySelector("i") || b).append(u);
+    });
+    const leg = box.querySelector(".cleg");
+    if (leg) { const x = make("span"), u = make("u"); u.style.background = COLOR; x.append(u, " תיקי לקוחות"); leg.append(x) }
+    const [dayHead, monthHead] = box.querySelectorAll("h3");
+    if (!dayHead || !monthHead) return;
+    const none = h => { const n = h.nextElementSibling; if (n && n.matches("p.m")) n.remove() };
+    const today = on(sel);
+    if (today.length) {
+      none(dayHead);
+      const list = make("div", "pwa-files");
+      today.forEach(f => {
+        const b = make("button"); b.type = "button";
+        b.append(make("b", "", f.names), make("small", "", ["תיק לקוח", f.place, f.guests && f.guests + " מוזמנים", f.done && "הזוג אישר ושלח"].filter(Boolean).join(" · ")));
+        b.onclick = () => { get(() => sessionStorage.setItem(DAY, sel)); location.href = "tik.html#f=" + encodeURIComponent(f.id) };
+        list.append(b);
+      });
+      dayHead.after(list);
+    }
+    [...new Set(files.map(f => f.date))].filter(d => d.startsWith(pre)).sort().forEach(d => {
+      const names = on(d).map(f => f.names), rows = [...box.querySelectorAll(".row[data-d]")], row = rows.find(r => r.dataset.d === d);
+      if (row) {
+        const t = row.querySelector("small"), have = t ? t.textContent.split(" · ").filter(Boolean) : [];
+        if (t) t.textContent = [...new Set([...have, ...names])].join(" · ");
+        return;
+      }
+      none(monthHead);
+      const r = make("div", "row"), n = make("div", "n", get(() => sDay(d), d)); r.dataset.d = d;
+      n.append(make("small", "", names.join(" · "))); r.append(n, "‹");
+      const next = rows.find(x => x.dataset.d > d); next ? next.before(r) : box.append(r);
+    });
+  };
+  const keep = l => {
+    const old = JSON.stringify(files); files = l;
+    get(() => l.length ? localStorage.setItem(CACHE, JSON.stringify(l)) : localStorage.removeItem(CACHE));
+    if (JSON.stringify(l) !== old) calR();
+  };
+  const load = async () => {
+    const c = code();
+    if (!c || c === denied || Date.now() - last < 15000) return;
+    last = Date.now();
+    try {
+      const r = await fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/cf_list", { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: c }) });
+      if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = c; keep([]) } return }
+      const s = v => typeof v === "string" || typeof v === "number" ? String(v) : "";
+      keep((await r.json()).map(x => ({ id: s(x.id), names: s(x.data && x.data.names).trim(), date: s(x.data && x.data.date), place: s(x.data && x.data.place), guests: s(x.data && x.data.guests), done: !!(x.data && x.data.done) }))
+        .filter(f => f.id && f.names && iso(f.date)).sort((a, b) => a.date.localeCompare(b.date) || a.names.localeCompare(b.names, "he")));
+    } catch (e) {}
+  };
+  after("calR", () => { draw(); load() });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && box.offsetParent) load() });
+  // Coming back from a client file: open the calendar on the day it was opened from.
+  const day = get(() => sessionStorage.getItem(DAY), "");
+  if (day && iso(day) && new URLSearchParams(location.search).get("go") === "ev") get(() => { clsel = day; cly = +day.slice(0, 4); clm = +day.slice(5, 7) - 1 });
+  get(() => sessionStorage.removeItem(DAY));
+});
+
 part("back button", () => {
   if (typeof window.go !== "function" || typeof window.bk !== "function") return;
   const q = s => document.querySelector(s), visible = s => { const e = q(s); return !!e && !e.hidden };
