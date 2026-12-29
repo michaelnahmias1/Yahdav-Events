@@ -72,7 +72,7 @@ const SKT={r:["רזרבה","#888","#eee"],m:["משמחים","#e8710a","#ffe3c4"]
 const skSeats=t=>skk(t)==="e"?0:+t.p||0;
 const skk=t=>t.r?"r":t.k||"",skd=(p,t)=>skk(t)==="m"||skk(t)==="k"?t.d||p.dish||"רגילים":"רגילים";
 const skNums=id=>($("#"+id).value.match(/\d+/g)||[]).map(Number);
-const skMarkF=()=>`<label>מספרי שולחנות משמחים<input id="mt" placeholder="לדוגמה: 5, 12"></label><label>מספרי שולחנות ילדים<input id="kt" placeholder="לדוגמה: 27, 28"></label>`;
+const skMarkF=()=>`<label>מספרי שולחנות משמחים<input id="mt" inputmode="decimal" placeholder="לדוגמה: 5.12 או 5,12"></label><label>מספרי שולחנות ילדים<input id="kt" inputmode="decimal" placeholder="לדוגמה: 27.28 או 27,28"></label>`;
 const skDishF=v=>`<label>כלים לשולחנות ילדים ומשמחים<select id="sdh">${["רגילים","חד פעמי"].map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select></label>`;
 function skMark(p){const m=skNums("mt"),k=skNums("kt"),bad=[...m,...k].filter(n=>!p.t.some(t=>+t.n===n));
  if(bad.length)return "אין שולחן מספר "+bad.join(", ");
@@ -292,7 +292,6 @@ it("נתח כבש","מבושל לאט עם ירקות שורש מקורמלים,
 {k:"side",t:"תוספת בצלחת",s:"תוספות",max:1,note:"שעועית ירוקה מוקפצת מוגשת תמיד, בנוסף לבחירה שלכם.",i:[
 it("דואט תפוחי אדמה","מדליוני בטטה בג'ינג'ר ופלחי תפוחי אדמה ברוזמרין"),
 it("תפוחי אדמה זעירים","בנוסח פריזיה, עם פפריקה ופלפל גרוס"),
-it("שעועית גינה","שעועית ירוקה מוקפצת עם שום ושמן זית"),
 it("תפוח אדמה מדורה","תפוח אדמה שלם בטעם אש")]},
 {k:"rice",t:"אורז למרכז השולחן",s:"תוספות",max:1,i:[
 it("אורז פרסי","אורז לבן עם אטריות ובצל מטוגן"),
@@ -416,8 +415,7 @@ const DOC=[
 ["h3", "מבחר ירקות העונה המוגשים בצלחת אישית לכל הסועדים (1 לבחירה)", "side"],
 ["it", "*דואט תפו\"א*: מדליוני בטטה בשמן זית וג'ינג'ר טרי ופלחי תפו\"א צלויים ברוזמרין.", "side", 0],
 ["it", "*תפו\"א זעירים*: תפו\"א צעירים בנוסח פריזיה עם פפריקה ופלפל גרוס.", "side", 1],
-["it", "*שעועית גינה: *שעועית ירוקה מוקפצת עם שום ושמן זית.", "side", 2],
-["it", "*תפו\"א מדורה:*תפוא שלם בטעם אש.", "side", 3],
+["it", "*תפו\"א מדורה:*תפוא שלם בטעם אש.", "side", 2],
 ["h3", "מבחר סוגי אורז המוגשים במרכז שולחן (1 לבחירה)", "rice"],
 ["it", "*אורז פרסי* : אורז לבן מאודה בשילוב אטריות ובצל מטוגן.", "rice", 0],
 ["it", "*אורז אינדונזי*: אורז לבן רצועות ירקות מוקפצים בסויה ושמן שומשום.", "rice", 1],
@@ -425,8 +423,7 @@ const DOC=[
 ["it", "*אורז ירוק*: אורז מאודה קלאסי עטוף השלל עשבי תיבול טריים.", "rice", 3],
 ["it", "*אורז מקלובה*:אורז צהוב בתוספת ירקות בסיגנון מרוקאי.", "rice", 4],
 ["h2", "מנות אחרונות."],
-["h3", "מבחר קינוחים ועוגות במזנון עשיר (אפשרות בהגשה אישית 2 סוגים לבחירה):", "des"],
-["des", ""],
+["h3", "מבחר קינוחים ועוגות במזנון עשיר:", "des"],
 ["it", "*סופלה *שוקולד חם*.*", "des", 0],
 ["it", "*טרטלטים: *במבחר טעמים תפוחים \\ שוקולד \\ לימון \\ אגוזים.", "des", 1],
 ["it", "*גלידה*: כדור סורבה במבחר טעמים*. *וניל \\ פירות יער \\ פסיפלורה \\ תות.", "des", 2],
@@ -435,13 +432,15 @@ const DOC=[
 ["it", "*פלטת פירות*: אבטיחים ומלונים (בעונה)*.*", "des", 5],
 ["li", "*המנות האחרונות מוגשות בליווי קפה ותה במזנון.*"],
 ["h3", "המיוחדים שלנו (בתוספת תשלום)"],
-["ex", "*בר קפה סיציליאני (בתוספת תשלום) : הכנה מול המוזמנים*\nאספרסו ,הפוך, קפה שחור, מבחר חליטות תה,*. חלב סויה*", "בר קפה סיציליאני"],
+["ex", "*בר קפה סיציליאני (בתוספת 1,500 ₪) : הכנה מול המוזמנים*\nאספרסו ,הפוך, קפה שחור, מבחר חליטות תה,*. חלב סויה*", "בר קפה סיציליאני"],
 ["form", ""],
 ["end", " נפגש בשמחות "],
 ["end", "תמיר טרבלסי 050-5409133"]];
 // h=כותרת, m=איך מחייבים, v=אפשרויות חיוב לבחירה
-const EXTRA=[{h:"בירה ויין",n:"בירה ויין לשולחנות",d:"בוחרים איך לחייב",v:["ללא הגבלה, מחיר לפי מנה","מחיר לפי ארגזים"]},{n:"יין לשולחנות",d:"חיוב לפי בקבוק",m:"חיוב לפי בקבוק"},{n:"בירה ויין בבר",d:"כולל כוסות ושירותי מזיגה. מחיר לפי מנה",m:"כולל כוסות ומזיגה, מחיר לפי מנה"},{n:"כוסות בלבד לבר אלכוהול",d:"למי שמביא בר חיצוני",m:"לבר חיצוני"},{h:"בר קפה",n:"בר קפה סיציליאני",d:"הכנה מול המוזמנים: אספרסו, הפוך, קפה שחור, חליטות תה, חלב סויה."}];
+const EXTRA=[{h:"בירה ויין",n:"בירה ויין לשולחנות",d:"בוחרים איך לחייב",v:["ללא הגבלה, מחיר לפי מנה","מחיר לפי ארגזים"]},{n:"יין לשולחנות",d:"חיוב לפי בקבוק",m:"חיוב לפי בקבוק"},{n:"בירה ויין בבר",d:"כולל כוסות ושירותי מזיגה. מחיר לפי מנה",m:"כולל כוסות ומזיגה, מחיר לפי מנה"},{n:"כוסות בלבד לבר אלכוהול",d:"למי שמביא בר חיצוני",m:"לבר חיצוני"},{h:"בר קפה",n:"בר קפה סיציליאני",d:"הכנה מול המוזמנים: אספרסו, הפוך, קפה שחור, חליטות תה, חלב סויה. מחיר: 1,500 ₪",m:"בתוספת 1,500 ₪"}];
 // שמות מהרשימה הקודמת. מי שכבר בחר בהם רואה אותם ויכול לבטל
+// ירדו מהתפריט ב-29.12.26 (וגם קינוח בהגשה אישית). נשארים רק בתיק שהזוג כבר אישר ושלח
+const OLDP={side:["שעועית גינה"]};
 const OLDX=["יינות הבית","בירות ויין לבר","כוסות לבר האלכוהול","שירות מזיגה","בר וינאי"];
 const exM=(f,n)=>{const x=EXTRA.find(y=>y.n===n);return f.vr["ex|"+n]||(x?.v?"":x?.m)||"בתוספת תשלום"};
 // הקטלוג של מפות גאולה. התמונות בתיקיית linens, 5 בשורה, לפי הסדר שכאן; ‎-n הוא תקריב הבד למפיות
@@ -490,8 +489,8 @@ const S=x=>x==null||typeof x==="object"?"":String(x),N=x=>Number.isFinite(+x)?+x
 const cleanPlan=p=>{if(!p||typeof p!=="object")return null;const at=o=>({x:N(o.x),y:N(o.y),a:N(o.a)}),q={id:S(p.id),name:S(p.name),date:S(p.date),mode:p.mode==="sep"?"sep":"mix",venue:/טדי/.test(S(p.venue))?"אולם טדי":"כפר עציון",per:N(p.per)||12,dish:p.dish==="חד פעמי"?"חד פעמי":"רגילים",note:S(p.note).slice(0,200),kp:!!p.kp,kpOut:!!p.kpOut,obj:{},stn:A1(p.stn).slice(0,40).map(o=>({...at(O1(o)),name:S(O1(o).name).slice(0,22)})),t:A1(p.t).slice(0,80).map(O1).map(t=>({s:t.s==="b"?"b":"a",p:N(t.p),c:N(t.c),n:N(t.n),r:!!t.r,k:["m","k","e"].includes(t.k)?t.k:"",d:["רגילים","חד פעמי"].includes(t.d)?t.d:"",label:S(t.label).slice(0,22),...(t.x!=null?{x:N(t.x),y:N(t.y)}:{})}))};
 if(N(p.cols))q.cols=N(p.cols);q.rw=map1(p.rw,N);for(const k of["chair","chup","tish","kp"])if(O1(p.obj)[k])q.obj[k]=at(O1(p.obj[k]));return q};
 const norm=(id,token,d)=>{d=O1(d);const o={};for(const k of["names","date","place","guests","phone","phone2","veg","mnote","seat","per","snote","note","done","out","taste","misc","kn","ttl"])if(d[k]!=null)o[k]=S(d[k]);
-o.desm=d.desm==="personal"?"personal":"buffet";o.flax=!!d.flax;o.vr=map1(d.vr,S);o.times=map1(d.times,S);o.qty=map1(d.qty,S);o.rx=map1(d.rx,v=>v===false?false:S(v));o.xl=A1(d.xl).map(S);o.adds=A1(d.adds).map(S).filter(n=>MENU[0].i.some(x=>x.n===n));o.ex=A1(d.ex).map(S).filter(n=>OLDX.includes(n)||EXTRA.some(x=>x.n===n));
-o.lin=A1(d.lin).slice(0,20).map(O1).map(x=>({c:S(x.c),q:S(x.q),t:S(x.t)}));if(!o.lin.length)o.lin=[{c:"",q:"",t:""}];o.pick={};MENU.forEach(g=>{const l=A1(O1(d.pick)[g.k]).filter(n=>g.i.some(x=>x.n===n)).slice(0,g.max);if(l.length)o.pick[g.k]=l});o.plan=cleanPlan(d.plan);
+o.desm=d.desm==="personal"&&d.done?"personal":"buffet";o.flax=!!d.flax;o.vr=map1(d.vr,S);o.times=map1(d.times,S);o.qty=map1(d.qty,S);o.rx=map1(d.rx,v=>v===false?false:S(v));o.xl=A1(d.xl).map(S);o.adds=A1(d.adds).map(S).filter(n=>MENU[0].i.some(x=>x.n===n));o.ex=A1(d.ex).map(S).filter(n=>OLDX.includes(n)||EXTRA.some(x=>x.n===n));
+o.lin=A1(d.lin).slice(0,20).map(O1).map(x=>({c:S(x.c),q:S(x.q),t:S(x.t)}));if(!o.lin.length)o.lin=[{c:"",q:"",t:""}];o.pick={};MENU.forEach(g=>{const l=A1(O1(d.pick)[g.k]).filter(n=>g.i.some(x=>x.n===n)||d.done&&OLDP[g.k]?.includes(n)).slice(0,g.max);if(l.length)o.pick[g.k]=l});o.plan=cleanPlan(d.plan);
 return Object.assign(blank(o),{id,token})};
 const KS=CP?CK:MK,sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,sorted(v[k])])):v,j=v=>JSON.stringify(sorted(v??null)),mark=(f,ks=KS)=>{const s=snap.get(f.id)||{};ks.forEach(k=>s[k]=j(f[k]));snap.set(f.id,s)};
 const dirty=f=>{const s=snap.get(f.id);if(CP&&s?.done&&s.done!=='""')return[];if(!CP&&!s&&!f.names.trim())return[];return KS.filter(k=>!s||s[k]!==j(f[k]))};
@@ -745,7 +744,6 @@ ${s!=="menu"&&s!=="sum"?`<button class="go" data-a="s" data-x="${STEPS[i+1][0]}"
 const fm=t=>e(t).replace(/\*(.*?)\*/gs,"<b>$1</b>").replace(/_(.*?)_/g,"<u>$1</u>");
 const menu=f=>{const buf=f.desm==="buffet",gi=k=>MENU.findIndex(g=>g.k===k),cnt=g=>g.k==="des"&&buf?"מזנון":`${P(f,g.k).length}/${g.max}`,left=MENU.filter(g=>!gOk(f,g)).length;
 const D={h2:([,t,k])=>`<h2${k?` data-g="${k}"`:""}>${e(t)}${num(k)}</h2>`,h3:([,t,k])=>`<h3${k?` data-g="${k}"`:""}>${e(t)}${num(k)}</h3>`,p:([,t])=>`<p>${fm(t)}</p>`,li:([,t])=>`<div class="li">${fm(t)}</div>`,end:([,t])=>`<p class="end">${e(t)}</p>`,
-des:()=>`<div class="seg"><button data-a="dm" data-x="buffet" aria-pressed="${buf}" class="${buf?"on":""}">מזנון עשיר</button><button data-a="dm" data-x="personal" aria-pressed="${!buf}" class="${buf?"":"on"}">הגשה אישית, 2 סוגים</button></div>`,
 form:()=>`<div class="form" style="margin-top:34px">${fld("veg","כמה מנות צמחוניות?","number",'min="0" inputmode="numeric"')}${fld("mnote","בקשות ורגישויות")}</div>`,
 ex:([,t,n])=>{const on=f.ex.includes(n),j=EXTRA.findIndex(x=>x.n===n);return`<button class="pk ${on?"on":""}" id="mx${j}" data-a="ex" data-x="${e(n)}" aria-pressed="${on}">${fm(t)}</button>`},
 it:([,t,k,j])=>{if(k==="des"&&buf)return`<div class="li">${fm(t)}</div>`;const g=MENU[gi(k)],x=g.i[j],on=P(f,k).includes(x.n),v=f.vr[k+"|"+x.n];return`<button class="pk ${on?"on":""}" id="m-${k}-${j}" data-a="p" data-x="${k}|${j}" aria-pressed="${on}">${fm(t)}</button>${on&&x.v?`<div class="vr">${v?"":"<span>איזה סוג?</span>"}${x.v.map((w,q)=>`<button data-a="vr" data-x="${k}|${j}|${q}" aria-pressed="${v===w}" class="${v===w?"on":""}">${w}</button>`).join("")}</div>`:""}`}};
@@ -765,7 +763,7 @@ const ven=f=>/טדי/.test(f.place)?"אולם טדי":/עציון/.test(f.place)
 const plan=f=>{const v=ven(f),p=f.plan??={id:f.id,venue:v,per:+f.per||12,dish:"רגילים",obj:{},t:[]};if(p.venue!==v){p.venue=v;p.obj={};p.stn=[];p.t.forEach(t=>{delete t.x;delete t.y})}p.name=f.names;p.date=f.date;p.mode=f.seat==="נפרדת"?"sep":"mix";return p};
 const skOn=f=>{skmv=-1;skpl="";Object.assign(SKC,{plan:plan(f),guests:+f.guests||0,lock:!!f.done,store:p=>{f.per=p.t.length?p.per:"";save()},save:async(n,b)=>{if(!DL)return false;try{await DL.save({filename:n.replace(/[^\p{L}\p{N} ._-]/gu,""),data:b});toast("הקובץ מוכן");return true}catch(er){return er?.code==="declined"}}});skr()};
 const seat=f=>`<h2>הושבה</h2><div class="seg">${["מעורבת","נפרדת","משולבת"].map(x=>`<button data-a="seat" data-x="${x}" class="${f.seat===x?"on":""}" aria-pressed="${f.seat===x}">${x}</button>`).join("")}</div>${ven(f)?'<div id="skb"></div>':""}<div class="form">${ven(f)?"":fld("per","כמה סועדים בשולחן?","number",'min="1" inputmode="numeric"')}${fld("snote","בקשות להושבה: נגישות, משפחות קרובות")}</div>`;
-const ex=f=>`<h2>תוספות</h2><p class="mu">הכול בתוספת תשלום. המחיר נסגר מול המנהל.</p><div class="items">${[...EXTRA,...OLDX.filter(n=>f.ex.includes(n)).map((n,q)=>({n,d:"נבחר לפני שהרשימה עודכנה",h:q?"":"בחירות קודמות"}))].map((x,j)=>`${x.h?`<h3>${x.h}</h3>`:""}<div class="it ${f.ex.includes(x.n)?"on":""}"><button class="ib" id="x${j}" data-a="ex" data-x="${e(x.n)}" aria-pressed="${f.ex.includes(x.n)}"><b>${x.n}</b><span>${e(x.d)}</span></button>${x.v&&f.ex.includes(x.n)?`<div class="vr">${x.v.map((v,q)=>`<button id="xv${j}-${q}" data-a="exv" data-x="${e(x.n+"|"+v)}" aria-pressed="${f.vr["ex|"+x.n]===v}" class="${f.vr["ex|"+x.n]===v?"on":""}">${v}</button>`).join("")}</div>`:""}</div>`).join("")}</div><div class="form">${fld("note","הערות")}</div>`;
+const ex=f=>`<h2>תוספות</h2><p class="mu">הכול בתוספת תשלום. כשלא כתוב מחיר, הוא נסגר מול המנהל.</p><div class="items">${[...EXTRA,...OLDX.filter(n=>f.ex.includes(n)).map((n,q)=>({n,d:"נבחר לפני שהרשימה עודכנה",h:q?"":"בחירות קודמות"}))].map((x,j)=>`${x.h?`<h3>${x.h}</h3>`:""}<div class="it ${f.ex.includes(x.n)?"on":""}"><button class="ib" id="x${j}" data-a="ex" data-x="${e(x.n)}" aria-pressed="${f.ex.includes(x.n)}"><b>${x.n}</b><span>${e(x.d)}</span></button>${x.v&&f.ex.includes(x.n)?`<div class="vr">${x.v.map((v,q)=>`<button id="xv${j}-${q}" data-a="exv" data-x="${e(x.n+"|"+v)}" aria-pressed="${f.vr["ex|"+x.n]===v}" class="${f.vr["ex|"+x.n]===v?"on":""}">${v}</button>`).join("")}</div>`:""}</div>`).join("")}</div><div class="form">${fld("note","הערות")}</div>`;
 const fin=f=>{const m=miss(f);return`<h2>הסיכום שלכם</h2>${m.length?`<div class="warn"><b>עוד לא מולא:</b><ul>${m.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`:""}${sum(f)}${f.done?"":`<button class="go" data-a="send">${m.length?"שליחה בכל זאת":"אישור ושליחה למנהל"}</button><p class="mu">אחרי השליחה הבחירות ננעלות.</p>`}${sumBtn()}`};
 
 const R=(up)=>{if(V.v!=="list"&&V.v!=="code"&&!cur())V={v:"list"};const id=document.activeElement?.id,pl=$(".pills")?.scrollLeft;$("#app").innerHTML={list,edit,mgr,couple,view,code:gateV}[V.v]();const a=$(".pills .on"),st=$(".steps .on");if(pl!=null&&$(".pills"))$(".pills").scrollLeft=pl;if(up){a?.scrollIntoView({block:"nearest",inline:"center"});st?.scrollIntoView({block:"nearest",inline:"center"});scrollTo(0,0)}else if(id)document.getElementById(id)?.focus({preventScroll:true});if($("#pg"))draw();if($("#skb"))skOn(cur());$("#qm").hidden=true;save()};
@@ -785,10 +783,10 @@ couple(){V={lt:{},v:"couple",id:V.id,s:"menu",g:0};R(1)},tab(x){V.tab=x;R()},tb(
 lreset(_,b){if(!arm){arm=1;b.textContent="לחיצה נוספת תמחק את השינויים בקבלת הפנים";setTimeout(()=>{arm=0;if(b.isConnected)b.textContent="חזרה לרשימה המחושבת"},4000);return}arm=0;const f=cur();f.rx={};f.xl=[];f.adds=[];R();toast("הרשימה חושבה מחדש")},toseat(){V={v:"couple",id:V.id,s:"seat"};R(1)},rq(_,b){if(!arm){arm=1;b.textContent="לחיצה נוספת תמחק את הכמויות ששיניתם";setTimeout(()=>{arm=0;if(b.isConnected)b.textContent="חזרה לכמויות המחושבות"},4000);return}arm=0;{const f=cur();f.qty=Object.fromEntries(Object.entries(f.qty).filter(([k])=>k.startsWith("add|")))}R();toast("הכמויות חושבו מחדש")},unlock(){cur().done="";R()},s(x){V.s=x;R(1)},g(x){document.querySelector(`.paper [data-g="${x}"]`)?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},
 plate(x){cur().vr.plate=x;R()},d1(x){const q=cur().qty,n=x.split("|")[1];delete q["add|"+x];delete q[x];delete q["bed|"+n];R()},
 p(x){const[k,j]=x.split("|"),f=cur(),g=MENU.find(y=>y.k===k),n=g.i[j].n,p=[...P(f,g.k)];if(p.includes(n))f.pick[g.k]=p.filter(y=>y!==n);else if(g.max===1)f.pick[g.k]=[n];else if(p.length>=g.max){toast(`כבר בחרתם ${g.max}. מורידים אחד כדי להחליף`);return}else f.pick[g.k]=[...p,n];R()},
-vr(x){const[k,j,q]=x.split("|"),g=MENU.find(y=>y.k===k),i=g.i[j];cur().vr[g.k+"|"+i.n]=i.v[q];R()},dm(x){cur().desm=x;R()},
+vr(x){const[k,j,q]=x.split("|"),g=MENU.find(y=>y.k===k),i=g.i[j];cur().vr[g.k+"|"+i.n]=i.v[q];R()},
 lt(x){const[i,k,n]=x.split("|");V.lt={...V.lt,[k+i]:+n};R()},col(x){const[i,k,c]=x.split("|");cur().lin[i][k]=c;R()},al(){cur().lin.push({c:"",q:"",t:""});R()},rl(x){cur().lin.splice(x,1);V.lt={};R()},
 seat(x){cur().seat=x;R()},ex(n){const f=cur();if(f.ex.includes(n)){f.ex=f.ex.filter(y=>y!==n);delete f.vr["ex|"+n]}else f.ex=[...f.ex,n];R()},exv(x){const[n,v]=x.split("|");cur().vr["ex|"+n]=v;R()},
-send(){cur().done=new Date().toLocaleDateString("he-IL");R(1);toast("הבחירות נשלחו למנהל")},dw(_,b){saveF(b,"docx",docx)},dp(_,b){saveF(b,"pdf",pdf)},ds(_,b){saveF(b,"pdf",sumPdf,"סיכום "+cur().names)},ck(){copy(kitT(cur()))},cl(){copy(lauT(cur()))},cpx(){$("#cp").hidden=true}};
+send(){const s=snap.get(cur().id);if(s){delete s.desm;delete s.pick}cur().done=new Date().toLocaleDateString("he-IL");R(1);toast("הבחירות נשלחו למנהל")},dw(_,b){saveF(b,"docx",docx)},dp(_,b){saveF(b,"pdf",pdf)},ds(_,b){saveF(b,"pdf",sumPdf,"סיכום "+cur().names)},ck(){copy(kitT(cur()))},cl(){copy(lauT(cur()))},cpx(){$("#cp").hidden=true}};
 document.addEventListener("click",v=>{const b=v.target.closest("[data-a]");if(b&&!b.closest("fieldset:disabled"))A[b.dataset.a](b.dataset.x,b)});
 document.addEventListener("toggle",v=>{const o=v.target.dataset?.o;if(o&&v.target.isConnected){V[o]=v.target.open;save()}},true);
 document.addEventListener("change",v=>{if(v.target.id==="add1"&&v.target.value){const[k,n]=v.target.value.split("|");cur().qty["add|"+k+"|"+n]="1";R();document.getElementById("s1-"+k+"-"+MENU.find(x=>x.k===k).i.findIndex(x=>x.n===n))?.focus();return}if(v.target.id==="addst"&&v.target.value){const f=cur(),n=v.target.value;f.adds.push(n);delete f.rx["s:"+n];R();toast(n+" נוספה להזמנה")}});
