@@ -50,7 +50,7 @@ const head = `<!--pwa-->
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="מלאי וציוד">
+<meta name="apple-mobile-web-app-title" content="ניהול אירועים">
 <meta name="description" content="${title}">
 <link rel="stylesheet" href="pwa.css">
 <script src="config.js"></script>
