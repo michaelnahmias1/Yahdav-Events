@@ -101,7 +101,7 @@ part("badge", () => {
   });
 });
 
-// Client files in the event calendar. Only a device holding the manager code gets them from the server.
+// Client files in the event calendar: a read-only summary, not the file itself. Only a device holding the manager code gets them from the server.
 part("client files in the calendar", () => {
   const C = window.APP_CONFIG || {}, box = document.getElementById("cal"), CACHE = "yf-cal", DAY = "yf-cal-day", COLOR = "#2f6fb5";
   if (!box || !C.SUPABASE_URL || typeof window.calR !== "function") return;
@@ -130,8 +130,8 @@ part("client files in the calendar", () => {
       const list = make("div", "pwa-files");
       today.forEach(f => {
         const b = make("button"); b.type = "button";
-        b.append(make("b", "", f.names), make("small", "", ["תיק לקוח", f.place, f.guests && f.guests + " מוזמנים", f.done && "הזוג אישר ושלח"].filter(Boolean).join(" · ")));
-        b.onclick = () => { get(() => sessionStorage.setItem(DAY, sel)); location.href = "tik.html#f=" + encodeURIComponent(f.id) };
+        b.append(make("b", "", f.names), make("small", "", ["סיכום האירוע", f.place, f.guests && f.guests + " מוזמנים", f.done && "הזוג אישר ושלח"].filter(Boolean).join(" · ")));
+        b.onclick = () => { get(() => sessionStorage.setItem(DAY, sel)); location.href = "tik.html#s=" + encodeURIComponent(f.id) };
         list.append(b);
       });
       dayHead.after(list);
@@ -168,7 +168,7 @@ part("client files in the calendar", () => {
   };
   after("calR", () => { draw(); load() });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && box.offsetParent) load() });
-  // Coming back from a client file: open the calendar on the day it was opened from.
+  // Coming back from a summary: open the calendar on the day it was opened from.
   const day = get(() => sessionStorage.getItem(DAY), "");
   if (day && iso(day) && new URLSearchParams(location.search).get("go") === "ev") get(() => { clsel = day; cly = +day.slice(0, 4); clm = +day.slice(5, 7) - 1 });
   get(() => sessionStorage.removeItem(DAY));
