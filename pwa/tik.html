@@ -760,7 +760,7 @@ const fin=f=>{const m=miss(f);return`<h2>הסיכום שלכם</h2>${m.length?`<
 
 const R=(up)=>{if(V.v!=="list"&&V.v!=="code"&&!cur())V={v:"list"};const id=document.activeElement?.id,pl=$(".pills")?.scrollLeft;$("#app").innerHTML={list,edit,mgr,couple,view,code:gateV}[V.v]();const a=$(".pills .on"),st=$(".steps .on");if(pl!=null&&$(".pills"))$(".pills").scrollLeft=pl;if(up){a?.scrollIntoView({block:"nearest",inline:"center"});st?.scrollIntoView({block:"nearest",inline:"center"});scrollTo(0,0)}else if(id)document.getElementById(id)?.focus({preventScroll:true});if($("#pg"))draw();if($("#skb"))skOn(cur());$("#qm").hidden=true;save()};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("הועתק. אפשר להדביק בוואטסאפ")}catch(_){const b=$("#cp");b.hidden=false;b.querySelector("textarea").value=t;b.querySelector("textarea").select()}};
-const lnkT=f=>`${f.names}, זה הקישור לבחירות שלכם לאירוע:`;
+const lnkT=f=>`${f.names}, מזל טוב! 💍\nברוכים הבאים למשפחת יחדיו אירועים.\n\nהכנו לכם קישור אישי לבחירת פרטי האירוע: התפריט, המפות, הצלחות, לוח הזמנים ועוד. אפשר להיכנס מתי שנוח, והבחירות נשמרות.\n\nאנחנו כאן לכל שאלה, ומחכים לחגוג איתכם!\n\nזה הקישור שלכם:`;
 let arm=0;
 const A={
 again(){location.reload()},cal(){location.href="./?go=ev"},lv(x){LV=x;R()},cd(x){CD=x;R()},cm(x){CMo+=+x;if(CMo<0){CMo=11;CY--}if(CMo>11){CMo=0;CY++}const t=now();CD=t.startsWith(ymd(CY,CMo,1).slice(0,8))?t:"";R()},newd(){const f=blank({date:CD});F.push(f);V={v:"edit",id:f.id};R(1)},
