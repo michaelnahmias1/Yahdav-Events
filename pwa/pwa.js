@@ -101,7 +101,7 @@ part("badge", () => {
   });
 });
 
-// Client files in the event calendar: a read-only summary, not the file itself. Only a device holding the manager code gets them from the server.
+// Client files in the event calendar: a read-only summary, not the file itself. The team code is enough once db/summary.sql has run; before that only the manager code gets them.
 part("client files in the calendar", () => {
   const C = window.APP_CONFIG || {}, box = document.getElementById("cal"), CACHE = "yf-cal", DAY = "yf-cal-day", COLOR = "#2f6fb5";
   if (!box || !C.SUPABASE_URL || typeof window.calR !== "function") return;
@@ -155,12 +155,15 @@ part("client files in the calendar", () => {
     if (JSON.stringify(l) !== old) calR();
   };
   const load = async () => {
-    const c = code();
+    const team = get(() => localStorage.getItem("app-code"), "") || code();
+    let c = team;
     if (!c || c === denied || Date.now() - last < 15000) return;
     last = Date.now();
     try {
-      const r = await fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/cf_list", { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: c }) });
-      if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = c; keep([]) } return }
+      const ask = fn => fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: c }) });
+      let r = await ask("cf_summary");
+      if (r.status === 404) { c = code(); r = await ask("cf_list") }
+      if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = team; keep([]) } return }
       const s = v => typeof v === "string" || typeof v === "number" ? String(v) : "";
       keep((await r.json()).map(x => ({ id: s(x.id), names: s(x.data && x.data.names).trim(), date: s(x.data && x.data.date), place: s(x.data && x.data.place), guests: s(x.data && x.data.guests), done: !!(x.data && x.data.done) }))
         .filter(f => f.id && f.names && iso(f.date)).sort((a, b) => a.date.localeCompare(b.date) || a.names.localeCompare(b.names, "he")));

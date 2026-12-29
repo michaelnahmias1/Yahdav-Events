@@ -127,6 +127,17 @@ end $$;
 revoke all on function public.app_open(text), public.app_pull(text, timestamptz), public.app_push(text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.app_open(text), public.app_pull(text, timestamptz), public.app_push(text, text, text, jsonb) to anon, authenticated;
 
+-- סיכומי האירועים ביומן, גם עם קוד צוות (אותו קוד כמו ב-summary.sql)
+create or replace function public.cf_summary(p_code text) returns table (id text, data jsonb)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.app_open(p_code) then raise exception 'bad_code'; end if;
+  return query select f.id, (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(f.data) e
+    where e.key = any (public.cf_couple_keys() || array['names','date','place','guests'])) from public.client_files f;
+end $$;
+revoke all on function public.cf_summary(text) from public, anon, authenticated;
+grant execute on function public.cf_summary(text) to anon, authenticated;
+
 insert into public.app_codes (role, code_hash)
 select c.role, extensions.crypt(c.code, extensions.gen_salt('bf', 8))
 from (values ('staff', current_setting('yahdav.staff')), ('manager', current_setting('yahdav.manager'))) c(role, code)
