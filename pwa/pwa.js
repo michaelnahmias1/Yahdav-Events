@@ -188,7 +188,7 @@ part("client files in the calendar", () => {
       const old = r.status === 404;
       if (old) { c = code(); r = await ask("cf_list") }
       if (!r.ok) { if (/bad_code/.test(await r.text())) { denied = team; if (old) { team2 = true; shared() } else keep([]) } return }
-      const l = await r.json();
+      const l = (await r.json()).filter(x => !String(x.id).startsWith("rv-")); // reviews, see README
       brief(l);
       if (old) { rows = l; publish() }
     } catch (e) {}
