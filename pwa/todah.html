@@ -15,7 +15,6 @@ main{max-width:560px;margin:auto;padding:24px 20px 60px}h1{font-size:30px;line-h
 form{display:grid;gap:22px;margin-top:22px}label,legend{font-weight:700}textarea,input[type=text]{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #6d5a5d;border-radius:12px;font:inherit;font-weight:400;color:inherit;background:#fff}
 textarea{min-height:120px;resize:vertical}fieldset{border:0;padding:0;margin:0;min-width:0}
 .st{display:flex;flex-direction:row;gap:4px;margin-top:4px}.st label{position:relative;font-size:44px;line-height:1;color:#d9cccd;padding:4px;cursor:pointer}.st .on{color:#a7a43c}.st input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.st label:focus-within{outline:3px solid #7a1020;border-radius:8px}
-.ck{display:flex;gap:12px;align-items:center;font-weight:400}.ck input{width:24px;height:24px;flex:none;accent-color:#7a1020}
 button{min-height:54px;border:0;border-radius:14px;background:#7a1020;color:#fff;font:inherit;font-weight:700;cursor:pointer;width:100%}button:disabled{opacity:.6}
 :focus-visible{outline:3px solid #a7a43c;outline-offset:2px}#er{background:#eeedc4;padding:12px 14px;border-radius:12px;margin:0}
 </style></head><body>
@@ -28,17 +27,16 @@ const ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):v=
 const api=async(fn,b)=>{const x=await fetch(C.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}),t=await x.text();if(!x.ok){let e="";try{e=JSON.parse(t).message}catch(_){}throw Error(e||"server")}return t?JSON.parse(t):null};
 const say=(h,p)=>{m.innerHTML="<h1></h1><p></p>";m.children[0].textContent=h;m.children[1].textContent=p;scrollTo(0,0)};
 const thanks=()=>say("תודה רבה!","המילים שלכם הגיעו אלינו. מאחלים לכם עוד הרבה שמחות.");
-const val=()=>({stars:+(document.querySelector("[name=s]:checked")||{}).value||0,how:$("how").value.trim(),rec:$("rec").value.trim(),by:$("by").value.trim(),pub:$("pub").checked});
+const val=()=>({stars:+(document.querySelector("[name=s]:checked")||{}).value||0,how:$("how").value.trim(),rec:$("rec").value.trim(),by:$("by").value.trim()});
 const paint=()=>{const n=val().stars;document.querySelectorAll(".st label").forEach((l,i)=>l.classList.toggle("on",i<n))};
 const form=n=>{m.innerHTML=`<h1>איך היה האירוע?</h1><p id="hi"></p><form id="f">
 <fieldset><legend>כמה נהניתם?</legend><div class="st">${[1,2,3,4,5].map(i=>`<label>★<input type="radio" name="s" value="${i}" aria-label="${i===1?"כוכב אחד":i+" כוכבים"}"></label>`).join("")}</div></fieldset>
 <label for="how">ספרו לנו איך היה<textarea id="how" maxlength="3000" placeholder="האוכל, השירות, האווירה, וגם מה אפשר לשפר"></textarea></label>
 <label for="rec">המלצה למשפחות אחרות<textarea id="rec" maxlength="3000"></textarea></label>
 <label for="by">השם שלכם<input type="text" id="by" maxlength="80" autocomplete="name"></label>
-<label class="ck" for="pub"><input type="checkbox" id="pub">אפשר לפרסם את ההמלצה שלנו עם השם</label>
 <p id="er" role="alert" hidden></p><button id="go">שליחה</button></form>`;
 $("hi").textContent=(n?n+", ":"")+"תודה שחגגתם איתנו. נשמח לכמה מילים מכם.";
-const d=ls(K)||{};for(const k of["how","rec","by"])$(k).value=d[k]||"";$("pub").checked=!!d.pub;if(d.stars)document.querySelector(`[name=s][value="${+d.stars}"]`).checked=true;paint();
+const d=ls(K)||{};for(const k of["how","rec","by"])$(k).value=d[k]||"";if(d.stars)document.querySelector(`[name=s][value="${+d.stars}"]`).checked=true;paint();
 const er=t=>{$("er").textContent=t;$("er").hidden=!t};
 $("f").addEventListener("input",()=>{paint();er("");ls(K,val())});
 $("f").addEventListener("submit",async v=>{v.preventDefault();const d=val();if(!d.stars&&!d.how&&!d.rec)return er("מסמנים כוכבים או כותבים כמה מילים, ואז שולחים.");$("go").disabled=true;$("go").textContent="שולח...";
