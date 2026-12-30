@@ -67,7 +67,7 @@ const num=(id,l,v)=>`<label>${l}<input id="${id}" type="number" inputmode="numer
 function box(s){$("#qmb").innerHTML=s+'<p class="warn" id="qerr"></p><button type="button" class="sec" onclick="$(\'#qm\').hidden=true">ביטול</button>';$("#qm").hidden=false;$("#qm").scrollTop=0}
 const SKC={plan:null,guests:0,lock:false,save:null,store:null};
 const skp=()=>SKC.plan,sks=p=>SKC.store?.(p);
-const skn=(p,s)=>p.mode==="mix"?(s==="a"?(skTd(p)?"צד עליון":"צד שמאל"):"צד תחתון"):(s==="a"?"גברים":"נשים");
+const skn=(p,s)=>p.mode==="mix"?(skEz(p)?(s==="a"?"צד ימין":"צד שמאל"):s==="a"?(skTd(p)?"צד עליון":"צד שמאל"):"צד תחתון"):(s==="a"?"גברים":"נשים");
 function skRenum(p){let n=0;(skTd(p)?["b","a"]:["a","b"]).forEach(s=>p.t.filter(x=>x.s===s).forEach(x=>x.n=++n))}
 const SKT={r:["רזרבה","#888","#eee"],m:["משמחים","#e8710a","#ffe3c4"],k:["ילדים","#2f9e44","#cdf0d3"],e:["מפה בלבד","#7a5c2e","#f3e6cf"]};
 const skSeats=t=>skk(t)==="e"?0:+t.p||0;
@@ -97,18 +97,18 @@ addEventListener("touchmove",e=>{const v=document.getElementById("sksvg");if(!sk
  const r=v.getBoundingClientRect(),[x,y]=skMid(e.touches);v.parentNode.scrollLeft+=r.left+skPin.fx*r.width-x;scrollBy({top:r.top+skPin.fy*r.height-y,behavior:"instant"})},{passive:false});
 ["touchend","touchcancel"].forEach(n=>addEventListener(n,e=>{if(skPin&&e.touches.length<2){skPin=null;skSkip=Date.now()}},{passive:true}));
 function skr(only){const el=$("#skb"),p=only||skp();if(!p||!el&&!only)return "";
- skRenum(p);
+ skUp(p);skRenum(p);
  const A=p.t.filter(x=>x.s==="a"),B=p.t.filter(x=>x.s==="b"),sum=l=>l.reduce((s,x)=>s+(+x.p||0),0),res=p.t.filter(x=>x.r).length;
- const TD=skTd(p);SKW=TD?400+skTdMax(p)*100:1140;SKH=TD?(skTdR(p)[0]+skTdR(p)[1])*100+100:1010;
+ const TD=skTd(p),EZ=skEz(p);SKW=TD?400+skTdMax(p)*100:EZ?EZW:1140;SKH=TD?(skTdR(p)[0]+skTdR(p)[1])*100+100:EZ?EZH:1010;
  const y0=620,bw=800,W=SKW,H=SKH,SA=skSlots(p,"a"),SB=skSlots(p,"b"),PS=skPos(p);
  const R=(x,y,w,h,f,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}"/><text x="${x+w/2}" y="${y+h/2+5}" font-size="14">${t}</text>`;
- const tb=(t,x,y)=>{const k=skk(t),c=k?SKT[k][1]:p.mode==="mix"?"#4a5568":t.s==="a"?"#2462a8":"#b03a6f",n=Math.min(skSeats(t),20),sat=+t.c||0;
+ const tb=(t,x,y)=>{if(EZ)return `<g onclick="if(!skpl&&skmv<0&&Date.now()-skSkip>400)skT(${p.t.indexOf(t)})" onpointerdown="skDown(${p.t.indexOf(t)},event)" oncontextmenu="return false" style="cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">${skEzT(p,t,x,y)}</g>`;const k=skk(t),c=k?SKT[k][1]:p.mode==="mix"?"#4a5568":t.s==="a"?"#2462a8":"#b03a6f",n=Math.min(skSeats(t),20),sat=+t.c||0;
   let ch="",i=0;if(TD)for(;i<n;i++){const w=Math.min(14,250/n-3);ch+=`<rect x="${x+50-w/2}" y="${y+4}" width="${w}" height="10" rx="3" transform="rotate(${360*i/n} ${x+50} ${y+50})" ${i<sat?'fill="#43a047" stroke="#2e7d32"':'fill="#e3e7ee" stroke="#7d8798"'} stroke-width="1.5"/>`}else for(let s=0;s<4;s++){const m=Math.floor(n/4)+(s<n%4?1:0),w=Math.min(14,56/m-2);for(let j=0;j<m;j++,i++){const q=20+60*(j+.5)/m,v=s%2,cx=x+(v?(s===1?88:12):q),cy=y+(v?q:(s===0?12:88)),f=i<sat?'fill="#43a047" stroke="#2e7d32"':'fill="#e3e7ee" stroke="#7d8798"';
    ch+=`<rect x="${cx-(v?5:w/2)}" y="${cy-(v?w/2:5)}" width="${v?10:w}" height="${v?w:10}" rx="3" ${f} stroke-width="1.5"/>`}}
   const lab=(t.label||(k?SKT[k][0]:"")).match(/.{1,11}(\s|$)|.{1,11}/g)||[],tx=(yy,sz,v,ex="")=>`<text x="${x+50}" y="${y+yy}" font-size="${sz}" ${ex}>${v}</text>`;
   return `<g onclick="if(!skpl&&skmv<0&&Date.now()-skSkip>400)skT(${p.t.indexOf(t)})" onpointerdown="skDown(${p.t.indexOf(t)},event)" oncontextmenu="return false" style="cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">${ch}<rect data-tb x="${x+(TD?17:20)}" y="${y+(TD?17:20)}" width="${TD?66:60}" height="${TD?66:60}" rx="${TD?33:12}" fill="${k?SKT[k][2]:"#fff"}" stroke="${c}" stroke-width="2.5" ${t.r?'stroke-dasharray="5"':""}/>${tx(TD?37:34,11,"שולחן "+esc(t.n),'font-weight="700"')}${k==="e"?"":tx(TD?49:47,11,`<tspan direction="ltr" unicode-bidi="embed">${sat} / ${n}</tspan>`,'fill="#1976d2" font-weight="700"')}${lab.slice(0,2).map((l,j)=>tx((TD?59:60)+j*(TD?9:10),9,esc(l.trim()))).join("")}${skd(p,t)==="חד פעמי"?tx(78,8,"חד״פ"):""}</g>`};
  const half=(bw-14)/2;
- const svg=`<svg id="sksvg" onclick="skClick(event)" width="${skz*100}%" viewBox="${skView(W,H,TD).join(" ")}" text-anchor="middle" fill="#222" style="direction:rtl;display:block;height:auto;touch-action:pan-x pan-y">${TD?skHall(W,H)+R(10,(H+170)*.525-85-H*.285,110,H*.285,"#dbe8f7","במה ותזמורת")+R(140,40,230,(H+170)*.525-125,"#e8e0f5","רחבת ריקודי בנים")+R(140,(H+170)*.525-57,230,H-3-(H+170)*.525,"#e8e0f5","רחבת ריקודי בנות"):`${R(330+half-55,10,124,36,"#dbe8f7","להקה")}${R(330,56,half,y0-66,"#e8e0f5","רחבת ריקודים")}${R(344+half,56,half,y0-66,"#e8e0f5","רחבת ריקודים")}<rect x="${335+half}" y="50" width="6" height="${y0-56}" fill="#cbb89a"/>`}${[...A,...B].map(t=>tb(t,...PS.get(t))).join("")}${TD?"":R(10,H-44,90,34,"#dcefe0","כניסה")}${Object.entries(p.obj||{}).map(([k,o])=>`<g onclick="if(!skpl&&skmv<0){event.stopPropagation();skO('${k}')}" transform="${k==="kp"?skStT(p,o):`rotate(${o.a||0} ${o.x} ${o.y})`}" style="cursor:pointer"><rect x="${o.x-(k==="kp"?27:30)}" y="${o.y-(k==="kp"?17:30)}" width="${k==="kp"?54:60}" height="${k==="kp"?34:60}" rx="5" fill="#ffe9a8" stroke="#a8820a" stroke-width="2"/><text x="${o.x}" y="${o.y+4}" font-size="${k==="kp"?9:11}" font-weight="700">${SKO[k]}</text></g>`).join("")}${p.kpOut?skKpOut(TD?[W+110,-135,300,60,28]:[10,H-104,215,48,22]):""}${skNote(p.note).map((l,i)=>`<text x="${W-20}" y="${H-58+i*20}" text-anchor="start" font-size="15" font-weight="700">${i?"":"הערה: "}${esc(l)}</text>`).join("")}${(p.stn||[]).map((s,i)=>`<g onclick="if(!skpl&&skmv<0){event.stopPropagation();skS(${i})}" transform="${skStT(p,s)}" style="cursor:pointer"><rect x="${s.x-27}" y="${s.y-17}" width="54" height="34" rx="7" fill="#d9f2ef" stroke="#0f766e" stroke-width="2.5"/>${(s.name.match(/.{1,9}(\s|$)|.{1,9}/g)||[]).slice(0,2).map((l,j,a)=>`<text x="${s.x}" y="${s.y+3+j*10-(a.length-1)*5}" font-size="9" font-weight="700">${esc(l.trim())}</text>`).join("")}</g>`).join("")}</svg>`;if(only)return svg;
+ const svg=`<svg id="sksvg" onclick="skClick(event)" width="${skz*100}%" viewBox="${skView(W,H,TD).join(" ")}" text-anchor="middle" fill="#222" style="direction:rtl;display:block;height:auto;touch-action:pan-x pan-y">${TD?skHall(W,H)+R(10,(H+170)*.525-85-H*.285,110,H*.285,"#dbe8f7","במה ותזמורת")+R(140,40,230,(H+170)*.525-125,"#e8e0f5","רחבת ריקודי בנים")+R(140,(H+170)*.525-57,230,H-3-(H+170)*.525,"#e8e0f5","רחבת ריקודי בנות"):EZ?skEzBg(p):`${R(330+half-55,10,124,36,"#dbe8f7","להקה")}${R(330,56,half,y0-66,"#e8e0f5","רחבת ריקודים")}${R(344+half,56,half,y0-66,"#e8e0f5","רחבת ריקודים")}<rect x="${335+half}" y="50" width="6" height="${y0-56}" fill="#cbb89a"/>`}${[...A,...B].map(t=>tb(t,...PS.get(t))).join("")}${TD||EZ?"":R(10,H-44,90,34,"#dcefe0","כניסה")}${Object.entries(p.obj||{}).map(([k,o])=>`<g onclick="if(!skpl&&skmv<0){event.stopPropagation();skO('${k}')}" transform="${k==="kp"?skStT(p,o):`rotate(${o.a||0} ${o.x} ${o.y})`}" style="cursor:pointer">${EZ&&k==="chup"?ezChup(o.x,o.y,0,ezIn(o.x,o.y)?.62:1,o.a||0)+ezTag(o.x,o.y,ezIn(o.x,o.y)?14:22,"חופה"):`<rect x="${o.x-(k==="kp"?27:30)}" y="${o.y-(k==="kp"?17:30)}" width="${k==="kp"?54:60}" height="${k==="kp"?34:60}" rx="5" fill="#ffe9a8" stroke="#a8820a" stroke-width="2"/><text x="${o.x}" y="${o.y+4}" font-size="${k==="kp"?9:11}" font-weight="700">${SKO[k]}</text>`}</g>`).join("")}${p.kpOut&&!EZ?skKpOut(TD?[W+110,-135,300,60,28]:[10,H-104,215,48,22]):""}${skNote(p.note).map((l,i)=>`<text x="${W-20}" y="${H-58+i*(EZ?24:20)}" text-anchor="start" font-size="${EZ?19:15}" font-weight="700" ${EZ?'stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':""}>${i?"":"הערה: "}${esc(l)}</text>`).join("")}${(p.stn||[]).map((s,i)=>`<g onclick="if(!skpl&&skmv<0){event.stopPropagation();skS(${i})}" transform="${skStT(p,s)}" style="cursor:pointer"><rect x="${s.x-27}" y="${s.y-17}" width="54" height="34" rx="7" fill="#d9f2ef" stroke="#0f766e" stroke-width="2.5"/>${(s.name.match(/.{1,9}(\s|$)|.{1,9}/g)||[]).slice(0,2).map((l,j,a)=>`<text x="${s.x}" y="${s.y+3+j*10-(a.length-1)*5}" font-size="9" font-weight="700">${esc(l.trim())}</text>`).join("")}</g>`).join("")}</svg>`;if(only)return svg;
  const lg=Object.keys(SKT).map(k=>{const l=p.t.filter(t=>skk(t)===k);return l.length?`<b style="color:${SKT[k][1]}">■</b> ${SKT[k][0]}: שולחנות ${l.map(t=>esc(t.n)).join(", ")}<br>`:""}).join(""),dl=p.t.filter(t=>skd(p,t)==="חד פעמי"),
  seats=p.t.filter(t=>skk(t)!=="r").reduce((s,t)=>s+skSeats(t),0),G=SKC.guests,sl=el.querySelector(".skw")?.scrollLeft;
  if(SKC.lock){el.innerHTML=`<div class="skw">${svg.replace('id="sksvg"','id="sksvg" style="pointer-events:none"')}</div><p>${skTot(p).join("<br>")}</p><p>${lg}</p>`;return}
@@ -126,7 +126,39 @@ function skr(only){const el=$("#skb"),p=only||skp();if(!p||!el&&!only)return "";
  if(sl)el.querySelector(".skw").scrollLeft=sl;
  const ok=el.querySelector(".ok");if(ok){const y=ok.getBoundingClientRect().top;if(y<0||y>innerHeight*.5)ok.scrollIntoView({block:"start"})}}
 function skZ(d){skz=Math.max(1,Math.min(4,skz+d));skr();if(skz>1&&d>0){const w=$(".skw");w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}}
-let skV=[0,0,1140,1010];
+let skV=[0,0,1140,1010],skRt=false;
+// כפר עציון: תצלום של האוהל מלמעלה. a הוא המרחק לאורך הצד השמאלי, b לאורך הצד הימני, והראשית בפינת הרחבה. הסקיצה מסובבת 28 מעלות.
+const skEz=p=>/עציון/.test(p.venue),EZW=1352,EZH=1250,ezP=(a,b)=>[805+a*.8829-b*.4695,640+a*.4695+b*.8829],ezV=(x,y)=>[x*.8829+y*.4695,y*.8829-x*.4695],ezL=(x,y)=>ezV(x-805,y-640);
+const ezIn=(x,y)=>{const[a,b]=ezL(x,y);return b>0&&b<302&&a>-497&&a<302||a>0&&a<302&&b>-560&&b<=0};
+// 21 שולחנות מימין ו-18 משמאל עד קצה הרחבה. 6 המקומות שליד הכניסה משותפים, ומתמלאים אחרונים.
+const EZS=(()=>{const c=(a,b)=>ezP(a,b).map(v=>Math.round(v)-50),g=(n,f)=>[...Array(n)].map((_,i)=>f(i%3,Math.floor(i/3))),r=k=>g(21,(i,j)=>c(62+90*i,-513+78.5*j)),s=g(6,(i,j)=>c(62+90*i,36.5+78.5*j));
+ return{a:r(),b:g(18,(i,j)=>c(-434.5+78.5*j,242-90*i)),sa:s,sb:s}})();
+function skEzS(p,s,free){const near=(q,o,d)=>{const[a,b]=ezV(q[0]+50-o.x,q[1]+50-o.y);return Math.abs(a)<d&&Math.abs(b)<d},T=free?p.t.filter(t=>t.x!=null):[];
+ const ok=q=>!Object.entries(p.obj||{}).some(([k,o])=>near(q,o,k==="chup"?78:66))&&!(p.stn||[]).some(o=>near(q,o,66))&&!T.some(t=>near(q,{x:t.x+50,y:t.y+50},72));
+ const n=x=>p.t.filter(t=>t.s===x&&(!free||t.x==null)).length,A=EZS.a.filter(ok),B=EZS.b.filter(ok),SA=EZS.sa.filter(ok),SB=EZS.sb.filter(ok);
+ const ta=SA.slice(0,Math.max(0,n("a")-A.length)),tb=SB.filter(q=>!ta.includes(q)).slice(0,Math.max(0,n("b")-B.length));
+ return s==="a"?[...A,...ta,...SA.filter(q=>!ta.includes(q)&&!tb.includes(q))]:[...B,...tb,...SB.filter(q=>!ta.includes(q)&&!tb.includes(q))]}
+const skMax=p=>{const q={...p,t:[]},a=skSlots(q,"a").length,b=skSlots(q,"b").length;return skEz(p)?a+b-EZS.sa.filter(x=>skEzS(q,"a").includes(x)).length:a+b};
+// סקיצות שנשמרו לפני התצלום: מעבירים כל שולחן, חפץ ומחיצה למקום המקביל, בלי לשנות מספרים, שמות או סדר
+function skUp(p){if(!p||!skEz(p)||p.g===2)return p;p.g=2;
+ const L=(v,k)=>{let i=1;while(i<k.length-1&&v>k[i][0])i++;const[a,b]=k[i-1],[c,d]=k[i];return b+(v-a)*(d-b)/(c-a)},m=(x,y)=>ezP(L(x,[[0,302],[320,0],[1140,-497]]),L(y,[[0,-560],[615,0],[1010,302]])).map(Math.round);
+ const oa=[...Array(21)].map((_,i)=>[10+i%3*100,10+Math.floor(i/3)*100]),ob=[...Array(24)].map((_,i)=>[1030-Math.floor(i/3)*100,620+i%3*100]),nw=[...EZS.a,...EZS.b,...EZS.sb],old=[...oa,...ob],use=[],rest=[];
+ const hit=(q,d)=>use.some(o=>{const[a,b]=ezV(q[0]-o[0],q[1]-o[1]);return Math.abs(a)<d&&Math.abs(b)<d}),put=(t,q)=>{use.push(q);[t.x,t.y]=q};
+ for(const o of[...Object.values(p.obj||{}),...(p.stn||[])]){[o.x,o.y]=m(+o.x,+o.y);o.a=((+o.a||0)+28)%360;use.push([o.x-50,o.y-50])}
+ for(const t of p.t){if(t.x==null)continue;const i=old.findIndex(([x,y])=>Math.abs(x-t.x)<25&&Math.abs(y-t.y)<25);if(i>=0&&!hit(nw[i],60))put(t,nw[i]);else rest.push(t)}
+ for(const t of rest){const[x,y]=m(+t.x+50,+t.y+50),q=[x-50,y-50],d=o=>Math.hypot(o[0]-q[0],o[1]-q[1]);if(!hit(q,72))put(t,q);else{const f=nw.filter(o=>!hit(o,66)).sort((a,b)=>d(a)-d(b))[0];put(t,f||q)}}
+ if(p.walls)p.walls=p.walls.map(w=>{const[x1,y1]=m(+w.x1,+w.y1),[x2,y2]=m(+w.x2,+w.y2);return{x1,y1,x2,y2}});
+ return p}
+const ezTag=(x,y,z,t,f="#fff",o=.92,c="#26332d")=>{const w=t.length*z*.56+z*.9,h=z*1.5;return`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${z*.35}" fill="${f}" fill-opacity="${o}"/><text x="${x}" y="${y+z*.35}" font-size="${z}" font-weight="700" fill="${c}">${esc(t)}</text>`};
+const ezChup=(x,y,a,k,d=a)=>`<image data-im="${x},${y},${d},${k}" href="sketch/chuppah.webp" width="170" height="170" transform="translate(${x} ${y}) rotate(${a}) scale(${k}) translate(-80 -80)"/>`;
+function skEzBg(p){const ob=p.obj||{},[ax,ay]=ezP(180,335);
+ return`<defs><g id="ezc"><rect x="-5.7" y="-9" width="11.4" height="12" rx="2.6" fill="#c4a074"/><rect x="-4.6" y="-5.6" width="9.2" height="9" rx="2" fill="#faf7f0"/><rect x="-5.7" y="-9.4" width="11.4" height="2.8" rx="1.4" fill="#966c44"/></g><g id="ezs"><rect x="-5.7" y="-9" width="11.4" height="12" rx="2.6" fill="#2e7d32"/><rect x="-4.6" y="-5.6" width="9.2" height="9" rx="2" fill="#66d06b"/><rect x="-5.7" y="-9.4" width="11.4" height="2.8" rx="1.4" fill="#1b5e20"/></g><g id="ezp"><circle r="3.4" fill="#fff" stroke="#d3cbbb" stroke-width=".7"/><circle r="1.9" fill="#ece9e2"/></g></defs><image data-im="bg" href="sketch/etzion.webp" width="${EZW}" height="${EZH}"/>${ob.chup?"":ezChup(128,1110,0,1)+ezTag(128,1110,22,"חופה")}${ezTag(566,262,18,"להקה")}${ezTag(856,247,25,"רחבת הריקודים")}${ezTag(769,1091,26,"כניסה")}${ob.kp?"":p.kpOut?ezTag(350,985,30,"קבלת פנים בחוץ","#ffe9a8",1):ezTag(350,985,30,"קבלת פנים")}<path d="M0-52L30-16H13V24H-13V-16H-30Z" transform="translate(${ax} ${ay}) rotate(28)" fill="#ffd84d" stroke="#7a5c00" stroke-width="2.5"/>`}
+function skEzT(p,t,x,y){const k=skk(t),n=Math.min(skSeats(t),20),sat=+t.c||0,cx=x+50,cy=y+50,col=k?({m:"#b84d00",k:"#1f7a33",r:"#666",e:"#7a5c2e"})[k]:p.mode==="mix"?"#1f6b4c":t.s==="a"?"#2462a8":"#b03a6f";let ch="",pl="",i=0;
+ for(let s=0;s<4;s++){const m=Math.floor(n/4)+(s<n%4?1:0),w=Math.min(1,46/m/11.4);for(let j=0;j<m;j++,i++){const q=m===1?0:(j-(m-1)/2)*(m<4?16.4:46/m);ch+=`<use href="#${i<sat?"ezs":"ezc"}" transform="rotate(${s*90}) translate(${q.toFixed(1)} -28) scale(${w.toFixed(2)} 1)"/>`;pl+=`<use href="#ezp" transform="rotate(${s*90}) translate(${(q*.94).toFixed(1)} -20.4) scale(${w.toFixed(2)})"/>`}}
+ const lab=((t.label||(k?SKT[k][0]:"")).match(/.{1,11}(\s|$)|.{1,11}/g)||[]).slice(0,2).map(l=>l.trim());
+ return`<g transform="translate(${cx} ${cy})"><g transform="rotate(28)"><rect x="-30" y="-28" width="66" height="66" rx="9" fill="#1a1208" opacity=".22"/>${ch}<rect data-tb x="-25" y="-25" width="50" height="50" rx="3" fill="${k?SKT[k][2]:"#fdfcf9"}" stroke="${t.r?"#666":"#d9d4c8"}" stroke-width="${t.r?2:1}" ${t.r?'stroke-dasharray="5"':""}/>${pl}</g><circle r="17" fill="${col}"/><g fill="#fff" font-weight="700"><text y="${k==="e"?6:3}" font-size="17">${esc(t.n)}</text>${k==="e"?"":`<text y="12" font-size="8.5" direction="ltr">${sat}/${n}</text>`}</g>${lab.map((l,j)=>ezTag(0,24+j*13,9.5,l,"#fff",.95)).join("")}${skd(p,t)==="חד פעמי"?ezTag(0,-25,8.5,"חד״פ","#fff3b0",1):""}</g>`}
+// בקובץ ובתמונה מציירים את התצלומים ישר על הדף, כי דפדפנים לא טוענים אותם מתוך הסקיצה
+async function skImgs(g,el,H0){const L=[...el.querySelectorAll("image[data-im]")];for(const n of L){n.remove();try{const m=new Image();m.src=n.getAttribute("href");await m.decode();const d=n.dataset.im;g.save();g.translate(0,H0);if(d==="bg")g.drawImage(m,0,0,EZW,EZH);else{const[x,y,a,k]=d.split(",").map(Number);g.translate(x,y);g.rotate(a*Math.PI/180);g.scale(k,k);g.drawImage(m,-80,-80,170,170)}g.restore()}catch(e){}}}
 const skBox=el=>{const r=el.getBoundingClientRect(),k=r.width/skV[2];return{left:r.left-skV[0]*k,top:r.top-skV[1]*k,width:SKW*k,height:SKH*k}};
 // תוכנית אולם טדי: קיר המטבח משמאל (צד הבמה), הפואיה והכניסה הראשית מימין, הכניסה המזרחית למטה. הקירות נמתחים לפי גודל הסידור.
 const skLim=(p,m)=>skTd(p)?[skV[0]+m,skV[1]+m,skV[0]+skV[2]-m,skV[1]+skV[3]-m]:[m,m,SKW-m,SKH-m],skCl=(v,a,b)=>Math.round(Math.max(a,Math.min(v,b)));
@@ -162,12 +194,12 @@ function skCols(v){const p=skp(),m=skTdMax(p);p.cols=+v;p.rw={};skShift(p,m);skT
 function skRow(key,v){const p=skp(),m=skTdMax(p),rw={...(p.rw||{})};if(+v)rw[key]=+v;else delete rw[key];p.rw=rw;skShift(p,m);skTdRedo(p)}
 let skRowsOpen=false;
 function skRowsUI(p){let first=1;return `<details ${skRowsOpen?"open":""} ontoggle="skRowsOpen=this.open"><summary style="padding:8px 0;font-weight:700">כמה שולחנות בכל שורה בנפרד</summary>`+["b","a"].map(s=>{let left=p.t.filter(t=>t.s===s).length,k=0,o="";while(left>0){const n=skTdN(p,s,k),used=Math.min(n,left);o+=`<label>${skn(p,s)} · שורה ${k+1} (שולחנות ${first}${used>1?"–"+(first+used-1):""})<select onchange="skRow('${s}${k}',this.value)"><option value="">כמו כולן (${p.cols||6})</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}" ${(p.rw||{})[s+k]===v?"selected":""}>${v}</option>`).join("")}</select></label>`;first+=used;left-=used;k++}return o}).join("")+`</details>`}
-const skSlots=(p,s)=>(skTd(p)?skTdS(p,s):s==="a"?[...Array(21)].map((_,i)=>[10+i%3*100,10+Math.floor(i/3)*100]):[...Array(24)].map((_,i)=>[1030-Math.floor(i/3)*100,620+i%3*100])).filter(([x,y])=>![...Object.values(p.obj||{}),...(p.stn||[])].some(o=>Math.abs(o.x-x-50)<78&&Math.abs(o.y-y-50)<78));
+const skSlots=(p,s)=>(skRt=skEz(p))?skEzS(p,s):(skTd(p)?skTdS(p,s):s==="a"?[...Array(21)].map((_,i)=>[10+i%3*100,10+Math.floor(i/3)*100]):[...Array(24)].map((_,i)=>[1030-Math.floor(i/3)*100,620+i%3*100])).filter(([x,y])=>![...Object.values(p.obj||{}),...(p.stn||[])].some(o=>Math.abs(o.x-x-50)<78&&Math.abs(o.y-y-50)<78));
 const skFits=p=>["a","b"].every(s=>p.t.filter(t=>t.s===s).length<=skSlots(p,s).length);
 let skpl="";
 let skmv=-1,skSkip=0,skHold=null;
-const skNear=(x,y,a,b,d)=>Math.abs(x-a)<d&&Math.abs(y-b)<d;
-const skFree=(p,s)=>skSlots(p,s).filter(([x,y])=>!p.t.some(t=>t.x!=null&&skNear(t.x,t.y,x,y,80)));
+const skNear=(x,y,a,b,d)=>{if(!skRt)return Math.abs(x-a)<d&&Math.abs(y-b)<d;const v=ezV(x-a,y-b);return Math.abs(v[0])<d*.9&&Math.abs(v[1])<d*.9};
+const skFree=(p,s)=>(skRt=skEz(p))?skEzS(p,s,true):skSlots(p,s).filter(([x,y])=>!p.t.some(t=>t.x!=null&&skNear(t.x,t.y,x,y,80)));
 function skPos(p){const m=new Map();["a","b"].forEach(s=>{const free=skFree(p,s);let i=0;p.t.filter(t=>t.s===s).forEach(t=>m.set(t,t.x!=null?[t.x,t.y]:free[i++]||skSlots(p,s).at(-1)))});return m}
 function skFreeze(p){skPos(p).forEach(([x,y],t)=>{t.x=x;t.y=y})}
 function skDown(i,e){const g=e.currentTarget,X=e.clientX,Y=e.clientY;if(skpl||skmv>=0)return;let ready=false;
@@ -188,7 +220,7 @@ function skStMove(i){skst={name:skp().stn[i].name,i};skpl="st";$("#qm").hidden=t
 function skStDel(i){const p=skp();p.stn.splice(i,1);sks(p);$("#qm").hidden=true;skr()}
 function skClick(e){const p=skp();if(Date.now()-skSkip<400)return;
  if(skpl==="st"){const r=skBox(e.currentTarget),l=skLim(p,skTd(p)?52:45),s={name:skst.name,x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])},old=p.stn||[];
-  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;s.a=corner??(skst.i<0?0:old[skst.i].a||0);
+  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;s.a=skEz(p)?(skst.i<0?(ezIn(s.x,s.y)?28:0):old[skst.i].a||0):corner??(skst.i<0?0:old[skst.i].a||0);
   p.stn=skst.i<0?[...old,s]:old.map((o,i)=>i===skst.i?s:o);
   if(!skFits(p)||p.t.some(t=>t.x!=null&&skNear(t.x+50,t.y+50,s.x,s.y,75))){p.stn=old;box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
   skpl="";sks(p);skr();return}
@@ -196,27 +228,29 @@ function skClick(e){const p=skp();if(Date.now()-skSkip<400)return;
   skFreeze(p);if(p.t.some(o=>o!==t&&skNear(o.x,o.y,x,y,80))||Object.values(p.obj||{}).some(o=>skNear(o.x-50,o.y-50,x,y,70))){box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
   t.x=x;t.y=y;skmv=-1;sks(p);skr();return}
  if(!skpl)return;const r=skBox(e.currentTarget),l=skLim(p,skTd(p)?34:22),old={...(p.obj||{})};
- p.obj={...old,[skpl]:{a:old[skpl]?.a||0,x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])}};
+ p.obj={...old,[skpl]:{a:old[skpl]?.a??(skEz(p)&&ezIn((e.clientX-r.left)*SKW/r.width,(e.clientY-r.top)*SKH/r.height)?28:0),x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])}};
  if(!skFits(p)){p.obj=old;box('<h3>אין מקום</h3><p>במקום הזה לא נשאר מקום לכל השולחנות. בחרו מקום אחר או הורידו שולחן.</p>');return}
  const q=["chair","chup","tish","kp"].filter(k=>p[k]&&!p.obj[k]);skpl=q[0]||"";sks(p);skr();if(!skpl&&!p.t.length)skCount()}
 function skMove(k){skpl=k;const p=skp();if(k==="kp")p.kpOut=false;p[k]=true;skr()}
-function skCount(){const p=skp(),ca=skSlots(p,"a").length,cb=skSlots(p,"b").length;
+function skCount(){const p=skp(),q=skEz(p)?{...p,t:[]}:p,ca=skSlots(q,"a").length,cb=skSlots(q,"b").length,cm=skMax(p);
  box(`<h3>סידור השולחנות</h3>${p.t.length?"<p>הסידור החדש יחליף את השולחנות הקיימים.</p>":""}${num("sp","כמה אנשים בכל שולחן",p.t.length?p.per||12:skPer(p.venue))}${num("ga",`כמה שולחנות ${skn(p,"a")} (עד ${ca} כולל רזרבה)`,"")}${num("gb",`כמה שולחנות ${skn(p,"b")} (עד ${cb} כולל רזרבה)`,"")}<p class="warn" id="skcap" hidden></p>${num("sr","מתוכם שולחנות רזרבה בכל צד",0)}${skDishF(p.dish||"רגילים")}${skMarkF()}<button type="button" class="go" onclick="skFill()">סידור</button>`);
- const calc=()=>{const n=Math.ceil(SKC.guests/(+$("#sp").value||0));if(!SKC.guests||!isFinite(n))return;let a=Math.min(ca,Math.ceil(n/2)),b=Math.min(cb,n-a);a=Math.min(ca,n-b);$("#ga").value=a;$("#gb").value=b;const c=$("#skcap");c.hidden=a+b>=n;c.textContent=`ל-${SKC.guests} מוזמנים צריך ${n} שולחנות, ובסקיצה יש מקום ל-${ca+cb}.`};
+ const calc=()=>{const n=Math.ceil(SKC.guests/(+$("#sp").value||0));if(!SKC.guests||!isFinite(n))return;const n1=Math.min(n,cm);let a=Math.min(ca,Math.ceil(n1/2)),b=Math.min(cb,n1-a);a=Math.min(ca,n1-b);$("#ga").value=a;$("#gb").value=b;const c=$("#skcap");c.hidden=a+b>=n;c.textContent=`ל-${SKC.guests} מוזמנים צריך ${n} שולחנות, ובסקיצה יש מקום ל-${cm}.`};
  if(!p.t.length||p.t.every(t=>t.x==null&&!t.label))calc();else{$("#ga").value=p.t.filter(t=>t.s==="a").length;$("#gb").value=p.t.filter(t=>t.s==="b").length}
  let own=0;["ga","gb"].forEach(i=>$("#"+i).addEventListener("input",()=>own=1));$("#sp").addEventListener("input",()=>{if(!own)calc()})}
-function skFill(){const p=skp(),na=Math.floor(+$("#ga").value)||0,nb=Math.floor(+$("#gb").value)||0,per=Math.floor(+$("#sp").value),r=Math.max(0,Math.floor(+$("#sr").value)||0),ca=skSlots(p,"a").length,cb=skSlots(p,"b").length;
+function skFill(){const p=skp(),na=Math.floor(+$("#ga").value)||0,nb=Math.floor(+$("#gb").value)||0,per=Math.floor(+$("#sp").value),r=Math.max(0,Math.floor(+$("#sr").value)||0),q=skEz(p)?{...p,t:[]}:p,ca=skSlots(q,"a").length,cb=skSlots(q,"b").length;
  if(!(per>0&&na>=0&&nb>=0&&na+nb>0)){$("#qerr").textContent="יש למלא מספר שולחנות וכמה אנשים בכל שולחן";return}
+ if(na+nb>skMax(p)){$("#qerr").textContent=`המקסימום בשני הצדדים יחד: ${skMax(p)} שולחנות`;return}
  if(na>ca||nb>cb){$("#qerr").textContent=`המקסימום: ${skn(p,"a")} ${ca}, ${skn(p,"b")} ${cb}`;return}
  const mk=(s,n)=>[...Array(n)].map((_,i)=>({s,p:per,r:i>=n-r,n:0}));
  p.per=per;p.dish=$("#sdh").value;p.t=[...mk("a",na),...mk("b",nb)];skRenum(p);const er=skMark(p);if(er){p.t=[];$("#qerr").textContent=er;return}sks(p);$("#qm").hidden=true;skr()}
 async function skPdf(asPdf){const p=skp(),el=$("#sksvg").cloneNode(true);el.setAttribute("width",skV[2]);el.setAttribute("height",skV[3]);el.style.height="";
+ const pics=el.cloneNode(true);el.querySelectorAll("image[data-im]").forEach(n=>n.remove());
  const svg=el.outerHTML.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial"'),W=skV[2],H=skV[3]+90;
  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
- const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(img,0,90,W,H-90);
+ const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.fillStyle="#fff";g.fillRect(0,0,W,H);await skImgs(g,pics,90);g.drawImage(img,0,90,W,H-90);
  g.fillStyle="#222";g.direction="rtl";g.textAlign="center";g.font="bold 22px Arial";g.fillText(`${p.name} · ${p.venue}${p.date?" · "+fd(p.date):""}`,W/2,26);g.font="14px Arial";
  const tt=skTot(p);g.fillText(tt.slice(0,3).join("  |  "),W/2,48);g.fillText(tt.slice(3).join("  |  "),W/2,68);
- const d=p.t.filter(t=>skd(p,t)==="חד פעמי");g.fillText(`כתום: משמחים · ירוק: ילדים · אפור מקווקו: רזרבה · חום: מפה בלבד${d.length?" | כלים חד פעמיים: שולחנות "+d.map(t=>t.n).join(", "):""}`,W/2,87);
+ const d=p.t.filter(t=>skd(p,t)==="חד פעמי");g.fillText(`${skEz(p)?"מפה כתומה: משמחים · מפה ירוקה: ילדים · מפה אפורה: רזרבה · מפה חומה: מפה בלבד":"כתום: משמחים · ירוק: ילדים · אפור מקווקו: רזרבה · חום: מפה בלבד"}${d.length?" | כלים חד פעמיים: שולחנות "+d.map(t=>t.n).join(", "):""}`,W/2,87);
  if(asPdf)return skSendPdf(p,cv,W,H);
  if(await SKC.save?.(`סקיצה ${p.name}.png`,await new Promise(r=>cv.toBlob(r,"image/png"))))return;
  box(`<p>לחיצה ארוכה על התמונה שומרת או משתפת אותה.</p><img alt="הסקיצה" style="width:100%" src="${cv.toDataURL("image/png")}">`)}
@@ -515,7 +549,7 @@ const status=(t,bad)=>{const n=$("#sv");clearTimeout(stT);n.textContent=t;n.clas
 // מה שמגיע מהשרת עובר ניקוי, כי את חלקו כתב מי שמחזיק בקישור
 const S=x=>x==null||typeof x==="object"?"":String(x),N=x=>Number.isFinite(+x)?+x:0,A1=x=>Array.isArray(x)?x:[],O1=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{},map1=(o,f)=>Object.fromEntries(Object.entries(O1(o)).map(([k,v])=>[k,f(v)]));
 const cleanPlan=p=>{if(!p||typeof p!=="object")return null;const at=o=>({x:N(o.x),y:N(o.y),a:N(o.a)}),q={id:S(p.id),name:S(p.name),date:S(p.date),mode:p.mode==="sep"?"sep":"mix",venue:/טדי/.test(S(p.venue))?"אולם טדי":"כפר עציון",per:N(p.per)||12,dish:p.dish==="חד פעמי"?"חד פעמי":"רגילים",note:S(p.note).slice(0,200),kp:!!p.kp,kpOut:!!p.kpOut,obj:{},stn:A1(p.stn).slice(0,40).map(o=>({...at(O1(o)),name:S(O1(o).name).slice(0,22)})),t:A1(p.t).slice(0,80).map(O1).map(t=>({s:t.s==="b"?"b":"a",p:N(t.p),c:N(t.c),n:N(t.n),r:!!t.r,k:["m","k","e"].includes(t.k)?t.k:"",d:["רגילים","חד פעמי"].includes(t.d)?t.d:"",label:S(t.label).slice(0,22),...(t.x!=null?{x:N(t.x),y:N(t.y)}:{})}))};
-if(N(p.cols))q.cols=N(p.cols);q.rw=map1(p.rw,N);for(const k of["chair","chup","tish","kp"])if(O1(p.obj)[k])q.obj[k]=at(O1(p.obj[k]));return q};
+if(N(p.cols))q.cols=N(p.cols);q.rw=map1(p.rw,N);for(const k of["chair","chup","tish","kp"])if(O1(p.obj)[k])q.obj[k]=at(O1(p.obj[k]));if(p.g===2)q.g=2;return skUp(q)};
 const norm=(id,token,d)=>{d=O1(d);const o={};for(const k of["names","date","place","guests","phone","phone2","veg","mnote","seat","per","snote","note","done","out","taste","misc","kn","ttl","thx"])if(d[k]!=null)o[k]=S(d[k]);
 o.desm=d.desm==="personal"&&d.done?"personal":"buffet";o.flax=!!d.flax;o.vr=map1(d.vr,S);o.times=map1(d.times,S);o.qty=map1(d.qty,S);o.rx=map1(d.rx,v=>v===false?false:S(v));o.xl=A1(d.xl).map(S);o.adds=A1(d.adds).map(S).filter(n=>MENU[0].i.some(x=>x.n===n));o.ex=A1(d.ex).map(S).filter(n=>OLDX.includes(n)||EXTRA.some(x=>x.n===n));
 o.lin=A1(d.lin).slice(0,20).map(O1).map(x=>({c:S(x.c),q:S(x.q),t:S(x.t)}));if(!o.lin.length)o.lin=[{c:"",q:"",t:""}];o.pick={};MENU.forEach(g=>{const l=A1(O1(d.pick)[g.k]).filter(n=>g.i.some(x=>x.n===n)||d.done&&OLDP[g.k]?.includes(n)).slice(0,g.max);if(l.length)o.pick[g.k]=l});o.plan=cleanPlan(d.plan);
