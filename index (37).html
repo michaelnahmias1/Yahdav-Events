@@ -591,14 +591,19 @@ function skFill(){const p=skp(),na=Math.floor(+$("#ga").value)||0,nb=Math.floor(
  if(na>ca||nb>cb){$("#qerr").textContent=`המקסימום: ${skn(p,"a")} ${ca}, ${skn(p,"b")} ${cb}`;return}
  const mk=(s,n)=>[...Array(n)].map((_,i)=>({s,p:per,r:i>=n-r,n:0}));
  p.per=per;p.dish=$("#sdh").value;p.t=[...mk("a",na),...mk("b",nb)];skRenum(p);const er=skMark(p);if(er){p.t=[];$("#qerr").textContent=er;return}sks(p);$("#qm").hidden=true;skr()}
+// פרטי האירוע בראש הקובץ: שורות גדולות, שנשברות לפי הרוחב
+function skHead(p,W){const k=W/1352,m=document.createElement("canvas").getContext("2d"),L=[],F=(z,b)=>`${b?"bold ":""}${Math.round(z*k)}px Arial`;
+ const add=(parts,z,b,c,sep="   |   ")=>{m.font=F(z,b);let l="";for(const x of parts){const n=l?l+sep+x:x;if(l&&m.measureText(n).width>W-60*k){L.push([l,z,b,c]);l=x}else l=n}if(l)L.push([l,z,b,c])};
+ add((p.name||"").trim().split(/\s+/),58,1,"#1f3b2f"," ");add([p.venue,p.date&&fd(p.date)].filter(Boolean),42,1,"#222");
+ const t=skTot(p).map(x=>x.replace(": 1 שולחנות",": שולחן אחד")),h=x=>p.t.some(q=>skk(q)===x);add([t[0]],36,1,"#222");add(t.slice(1,3),32,0,"#222");add(t.slice(3).filter(x=>h("r")||!x.startsWith("רזרבה")),32,0,"#222");
+ const E=skEz(p),N=[["m",E?"מפה כתומה: משמחים":"כתום: משמחים"],["k",E?"מפה ירוקה: ילדים":"ירוק: ילדים"],["r",E?"מפה אפורה: רזרבה":"אפור מקווקו: רזרבה"],["e",E?"מפה חומה: מפה בלבד":"חום: מפה בלבד"]].filter(([x])=>h(x)).map(x=>x[1]);if(N.length)add(N,26,0,"#444");
+ const d=p.t.filter(x=>skd(p,x)==="חד פעמי").map(x=>x.n);if(d.length)add(("כלים חד פעמיים: שולחנות "+d.join(", ")).split(" "),26,1,"#444"," ");
+ return{h:Math.round(L.reduce((s,l)=>s+l[1]*1.35*k,0)+36*k),draw(g){g.direction="rtl";g.textAlign="center";let y=16*k;for(const[t,z,b,c]of L){y+=z*1.35*k;g.font=F(z,b);g.fillStyle=c;g.fillText(t,W/2,y-z*.32*k)}}}}
 async function skPdf(){const p=skp(),el=$("#sksvg").cloneNode(true);el.setAttribute("width",skV[2]);el.setAttribute("height",skV[3]);el.style.height="";
  const pics=el.cloneNode(true);el.querySelectorAll("image[data-im]").forEach(n=>n.remove());
- const svg=el.outerHTML.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial"'),W=skV[2],H=skV[3]+90;
+ const svg=el.outerHTML.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial"'),W=skV[2],HD=skHead(p,W),H=skV[3]+HD.h;
  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
- const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.fillStyle="#fff";g.fillRect(0,0,W,H);await skImgs(g,pics,90);g.drawImage(img,0,90,W,H-90);
- g.fillStyle="#222";g.direction="rtl";g.textAlign="center";g.font="bold 22px Arial";g.fillText(`${p.name} · ${p.venue}${p.date?" · "+fd(p.date):""}`,W/2,26);g.font="14px Arial";
- const tt=skTot(p);g.fillText(tt.slice(0,3).join("  |  "),W/2,48);g.fillText(tt.slice(3).join("  |  "),W/2,68);
- const d=p.t.filter(t=>skd(p,t)==="חד פעמי");g.fillText(`${skEz(p)?"מפה כתומה: משמחים · מפה ירוקה: ילדים · מפה אפורה: רזרבה · מפה חומה: מפה בלבד":"כתום: משמחים · ירוק: ילדים · אפור מקווקו: רזרבה · חום: מפה בלבד"}${d.length?" | כלים חד פעמיים: שולחנות "+d.map(t=>t.n).join(", "):""}`,W/2,87);
+ const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.fillStyle="#fff";g.fillRect(0,0,W,H);await skImgs(g,pics,HD.h);g.drawImage(img,0,HD.h,W,H-HD.h);HD.draw(g);
  const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),c=>c.charCodeAt(0));
  const parts=[],off=[];let len=0;const add=x=>{const b=typeof x==="string"?new TextEncoder().encode(x):x;parts.push(b);len+=b.length},obj=(n,a,bin)=>{off[n]=len;add(`${n} 0 obj\n${a}\n`);if(bin){add("stream\n");add(bin);add("\nendstream\n")}add("endobj\n")},cs=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
  add("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
