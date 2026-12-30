@@ -457,7 +457,7 @@ function skEzS(p,s,free){const near=(q,o,d)=>{const[a,b]=ezV(q[0]+50-o.x,q[1]+50
  return s==="a"?[...A,...ta,...SA.filter(q=>!ta.includes(q)&&!tb.includes(q))]:[...B,...tb,...SB.filter(q=>!ta.includes(q)&&!tb.includes(q))]}
 const skMax=p=>{const q={...p,t:[]},a=skSlots(q,"a").length,b=skSlots(q,"b").length;return skEz(p)?a+b-EZS.sa.filter(x=>skEzS(q,"a").includes(x)).length:a+b};
 // סקיצות שנשמרו לפני התצלום: מעבירים כל שולחן, חפץ ומחיצה למקום המקביל, בלי לשנות מספרים, שמות או סדר
-function skUp(p){if(!p||!skEz(p)||p.g===2)return p;p.g=2;
+function skUp0(p){p.g=2;
  const L=(v,k)=>{let i=1;while(i<k.length-1&&v>k[i][0])i++;const[a,b]=k[i-1],[c,d]=k[i];return b+(v-a)*(d-b)/(c-a)},m=(x,y)=>ezP(L(x,[[0,302],[320,0],[1140,-497]]),L(y,[[0,-560],[615,0],[1010,302]])).map(Math.round);
  const oa=[...Array(21)].map((_,i)=>[10+i%3*100,10+Math.floor(i/3)*100]),ob=[...Array(24)].map((_,i)=>[1030-Math.floor(i/3)*100,620+i%3*100]),nw=[...EZS.a,...EZS.b,...EZS.sb],old=[...oa,...ob],use=[],rest=[];
  const hit=(q,d)=>use.some(o=>{const[a,b]=ezV(q[0]-o[0],q[1]-o[1]);return Math.abs(a)<d&&Math.abs(b)<d}),put=(t,q)=>{use.push(q);[t.x,t.y]=q};
@@ -466,6 +466,22 @@ function skUp(p){if(!p||!skEz(p)||p.g===2)return p;p.g=2;
  for(const t of rest){const[x,y]=m(+t.x+50,+t.y+50),q=[x-50,y-50],d=o=>Math.hypot(o[0]-q[0],o[1]-q[1]);if(!hit(q,72))put(t,q);else{const f=nw.filter(o=>!hit(o,66)).sort((a,b)=>d(a)-d(b))[0];put(t,f||q)}}
  if(p.walls)p.walls=p.walls.map(w=>{const[x1,y1]=m(+w.x1,+w.y1),[x2,y2]=m(+w.x2,+w.y2);return{x1,y1,x2,y2}});
  return p}
+// ישור ברים וחפצים לקווים הקיימים: קירות האוהל, שולי הרחבה והשבילים, ומחיצות שהוספו ביד
+const EZL=(()=>{const s=(a,b,c,d,t)=>[...ezP(a,b),...ezP(c,d),t];return[s(-497,302,138,302,7),s(222,302,302,302,7),s(302,-560,302,302,7),s(0,-560,302,-560,7),s(0,-560,0,-502,7),s(-497,0,-278,0,7),s(-497,0,-497,302,7),s(-278,-502,0,-502,4),s(-278,-502,-278,0,4),s(0,-502,0,0,4),s(-278,0,0,0,4),s(-276,-234,-38,-234,4),s(40,302,40,800,4),s(322,302,322,800,4),[192,1085,605,1085,4],[192,1135,585,1135,4]]})();
+const ezN=a=>{a=((a%180)+180)%180;return a>90?a-180:a},ezSz=(k,o)=>k==="st"||k==="kp"?[38,24]:k==="chup"?ezIn(o.x,o.y)?[42,42]:[68,68]:[30,30];
+function ezNear(p,o){return[...EZL,...(p.walls||[]).map(w=>[w.x1,w.y1,w.x2,w.y2,3])].map(([x1,y1,x2,y2,t])=>{const L=Math.hypot(x2-x1,y2-y1)||1,u=[(x2-x1)/L,(y2-y1)/L],v=[-u[1],u[0]],q=(o.x-x1)*u[0]+(o.y-y1)*u[1],h=(o.x-x1)*v[0]+(o.y-y1)*v[1],e=Math.max(0,-q,q-L);return{u,v,h,t,e,d:Math.hypot(e,h),a:Math.atan2(u[1],u[0])*180/Math.PI}}).sort((a,b)=>a.d-b.d)}
+function ezSnap(p,o,k,oth,turn){if(k==="chup"&&Math.hypot(o.x-128,o.y-1110)<90){o.x=128;o.y=1110;o.a=0;return o}const[hw,hh]=ezSz(k,o),l=ezNear(p,o),m=l[0],par=turn?hh:hw,per=turn?hw:hh,s0=[o.x,o.y];o.a=Math.round(ezN(m.a+(turn?90:0)));
+ const go=(n,v)=>{o.x+=n*v[0];o.y+=n*v[1]},side=n=>n.h<0?-1:1;
+ if(m.e<par&&Math.abs(m.h)<per+m.t+45)go(side(m)*(per+m.t+3)-m.h,m.v);
+ const c=ezNear(p,o).find(n=>Math.abs(n.u[0]*m.u[0]+n.u[1]*m.u[1])<.1&&n.e<per&&Math.abs(n.h)<par+n.t+22);if(c)go(side(c)*(par+c.t+3)-c.h,c.v);
+ for(let i=0;i<4;i++){const b=(oth||[]).find(q=>{const x=q.x-o.x,y=q.y-o.y,sw=Math.abs(Math.cos((q.a-m.a)*Math.PI/180))<.5;return Math.abs(x*m.u[0]+y*m.u[1])<par+(sw?24:38)+3&&Math.abs(x*m.v[0]+y*m.v[1])<per+(sw?38:24)});if(!b)break;const x=(o.x-b.x)*m.u[0]+(o.y-b.y)*m.u[1],sw=Math.abs(Math.cos((b.a-m.a)*Math.PI/180))<.5,dir=i?o._d:x<0?-1:1;o._d=dir;go(dir*(par+(sw?24:38)+5)-x,m.u)}
+ delete o._d;const hit=q=>p.t.some(t=>{if(t.x==null)return false;const[a,b]=ezV(t.x+50-q[0],t.y+50-q[1]);return Math.abs(a)<62&&Math.abs(b)<62});
+ if(o.x<30||o.y<30||o.x>EZW-30||o.y>EZH-30||hit([o.x,o.y])&&!hit(s0))[o.x,o.y]=s0;o.x=Math.round(o.x);o.y=Math.round(o.y);return o}
+// מה שכבר נשמר בזווית שלא תואמת לאף קו מתיישר לקו הקרוב
+function ezAl(p){const f=(o,k,oth)=>{const d=(((+o.a||0)-ezNear(p,o)[0].a)%90+90)%90;if(Math.min(d,90-d)>2)ezSnap(p,o,k,oth)};
+ Object.entries(p.obj||{}).forEach(([k,o])=>f(o,k));(p.stn||[]).forEach((o,i)=>f(o,"st",p.stn.slice(0,i)))}
+const ezTurn=(p,o,k,oth)=>ezSnap(p,o,k,oth,Math.abs(Math.cos(((+o.a||0)-ezNear(p,o)[0].a)*Math.PI/180))>.5);
+function skUp(p){if(!p||!skEz(p))return p;if(p.g!==2)skUp0(p);ezAl(p);return p}
 const ezTag=(x,y,z,t,f="#fff",o=.92,c="#26332d")=>{const w=t.length*z*.56+z*.9,h=z*1.5;return`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${z*.35}" fill="${f}" fill-opacity="${o}"/><text x="${x}" y="${y+z*.35}" font-size="${z}" font-weight="700" fill="${c}">${esc(t)}</text>`};
 const ezChup=(x,y,a,k,d=a)=>`<image data-im="${x},${y},${d},${k}" href="sketch/chuppah.webp" width="170" height="170" transform="translate(${x} ${y}) rotate(${a}) scale(${k}) translate(-80 -80)"/>`;
 function skEzBg(p){const ob=p.obj||{},[ax,ay]=ezP(180,335);
@@ -542,15 +558,15 @@ function skStAdd(){box(`<h3>תחנת אוכל לקבלת פנים</h3><label>ש�
 function skStGo(){const n=$("#skstn").value.trim();if(!n){$("#qerr").textContent="יש להקליד שם תחנה";return}skst={name:n,i:-1};skpl="st";$("#qm").hidden=true;skr()}
 function skS(i){const s=skp().stn[i];box(`<h3>תחנת קבלת פנים</h3><label>שם התחנה<input id="skstn" maxlength="22" value="${esc(s.name).replace(/"/g,"&quot;")}"></label><button type="button" onclick="skStSave(${i})">שמירה</button><button type="button" onclick="skStRot(${i})">↻ סיבוב</button><button type="button" onclick="skStMove(${i})">הזזה</button><button type="button" onclick="skStDel(${i})">מחיקה</button>`)}
 function skStSave(i){const p=skp();p.stn[i].name=$("#skstn").value.trim()||p.stn[i].name;sks(p);$("#qm").hidden=true;skr()}
-function skStRot(i){const p=skp(),s=p.stn[i];s.a=((s.a||0)+45+360)%360;sks(p);skr()}
+function skStRot(i){const p=skp(),s=p.stn[i];if(skEz(p))ezTurn(p,s,"st",p.stn.filter((_,j)=>j!==i));else s.a=((s.a||0)+45+360)%360;sks(p);skr()}
 function skO(k){box(`<h3>${SKO[k]}</h3><button type="button" onclick="skORot('${k}')">↻ סיבוב</button><button type="button" onclick="$('#qm').hidden=true;skMove('${k}')">הזזה</button><button type="button" onclick="skORem('${k}')">🗑️ הסרה מהסקיצה</button>`)}
 function skORem(k){const p=skp(),o={...(p.obj||{})};delete o[k];p.obj=o;p[k]=false;if(skpl===k)skpl="";sks(p);$("#qm").hidden=true;skr()}
-function skORot(k){const p=skp(),o=p.obj[k];o.a=((o.a||0)+45)%360;sks(p);skr()}
+function skORot(k){const p=skp(),o=p.obj[k];if(skEz(p))ezTurn(p,o,k);else o.a=((o.a||0)+45)%360;sks(p);skr()}
 function skStMove(i){skst={name:skp().stn[i].name,i};skpl="st";$("#qm").hidden=true;skr()}
 function skStDel(i){const p=skp();p.stn.splice(i,1);sks(p);$("#qm").hidden=true;skr()}
 function skClick(e){const p=skp();if(Date.now()-skSkip<400)return;
  if(skpl==="st"){const r=skBox(e.currentTarget),l=skLim(p,skTd(p)?52:45),s={name:skst.name,x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])},old=p.stn||[];
-  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;s.a=skEz(p)?(skst.i<0?(ezIn(s.x,s.y)?28:0):old[skst.i].a||0):corner??(skst.i<0?0:old[skst.i].a||0);
+  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;if(skEz(p))ezSnap(p,s,"st",old.filter((_,i)=>i!==skst.i));else s.a=corner??(skst.i<0?0:old[skst.i].a||0);
   p.stn=skst.i<0?[...old,s]:old.map((o,i)=>i===skst.i?s:o);
   if(!skFits(p)||p.t.some(t=>t.x!=null&&skNear(t.x+50,t.y+50,s.x,s.y,75))){p.stn=old;box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
   skpl="";sks(p);skr();return}
@@ -559,6 +575,7 @@ function skClick(e){const p=skp();if(Date.now()-skSkip<400)return;
   t.x=x;t.y=y;skmv=-1;sks(p);skr();return}
  if(!skpl)return;const r=skBox(e.currentTarget),l=skLim(p,skTd(p)?34:22),old={...(p.obj||{})};
  p.obj={...old,[skpl]:{a:old[skpl]?.a??(skEz(p)&&ezIn((e.clientX-r.left)*SKW/r.width,(e.clientY-r.top)*SKH/r.height)?28:0),x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])}};
+ if(skEz(p))ezSnap(p,p.obj[skpl],skpl);
  if(!skFits(p)){p.obj=old;box('<h3>אין מקום</h3><p>במקום הזה לא נשאר מקום לכל השולחנות. בחרו מקום אחר או הורידו שולחן.</p>');return}
  const q=["chair","chup","tish","kp"].filter(k=>p[k]&&!p.obj[k]);skpl=q[0]||"";sks(p);skr();if(!skpl&&!p.t.length)skCount()}
 function skMove(k){skw=false;skpl=k;const p=skp();if(k==="kp")p.kpOut=false;p[k]=true;skr()}
