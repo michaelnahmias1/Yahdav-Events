@@ -64,5 +64,6 @@ html = html.replace(/<link[^>]*fonts\.googleapis\.com[^>]*>\n?/gi, "").replace(/
 fs.rmSync("dist", { recursive: true, force: true });
 fs.cpSync("pwa", "dist", { recursive: true });
 for (const x of ["config.js", "migrate-local.js"]) fs.copyFileSync(x, path.join("dist", x));
+fs.copyFileSync("db/reviews.sql", "dist/reviews.sql"); // the client-files page offers it for copying until it has been run
 fs.writeFileSync("dist/index.html", html);
 console.log(`built from ${f}, offline editing: ${offline ? "on" : "off"}`);
