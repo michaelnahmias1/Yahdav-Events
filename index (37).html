@@ -176,7 +176,7 @@ body.hm .tile{background:rgba(255,255,255,.96)}
 <div class="act"><button onclick="ksw('')">← חזרה</button></div>
 <h3>טבחים</h3>
 <p class="m">שם בכל שורה. אפשר להוסיף, למחוק ולתקן בכל רגע.</p>
-<textarea id="kct" placeholder="למשל:&#10;דני&#10;יוסי&#10;מיכל"></textarea><h3>רב מלצרים</h3><textarea id="kch" rows="4" placeholder="שם בכל שורה"></textarea><h3>מנהלי אירוע</h3><textarea id="kcm" rows="4" placeholder="שם בכל שורה"></textarea><div class="m" id="kcs" style="font-size:12px;margin-top:6px"></div>
+<textarea id="kct" placeholder="למשל:&#10;דני&#10;יוסי&#10;מיכל"></textarea><h3>רב מלצרים</h3><textarea id="kch" rows="4" placeholder="שם בכל שורה"></textarea><h3>מנהלי אירוע</h3><textarea id="kcm" rows="4" placeholder="שם בכל שורה"></textarea><h3>עריכה</h3><textarea id="kce" rows="4" placeholder="שם בכל שורה"></textarea><div class="m" id="kcs" style="font-size:12px;margin-top:6px"></div>
 </div>
 <div id="kevs" hidden>
 <div id="kelist">
@@ -205,7 +205,7 @@ body.hm .tile{background:rgba(255,255,255,.96)}
 <div id="pw"></div>
 <div class="g"><input id="pa" placeholder="שם עובד להוספה"><button id="pab" type="button">הוספה</button></div>
 <div id="pr"></div>
-<h3>רב מלצרים</h3><input id="rh" placeholder="שם רב המלצרים"><div id="rhc"></div><h3>מנהל אירוע</h3><input id="rm" placeholder="שם מנהל האירוע"><div id="rmc"></div>
+<h3>רב מלצרים</h3><input id="rh" placeholder="שם רב המלצרים"><div id="rhc"></div><h3>מנהל אירוע</h3><input id="rm" placeholder="שם מנהל האירוע"><div id="rmc"></div><h3>🍽️ עריכה</h3><input id="re" placeholder="מי עושה את העריכה? אפשר כמה שמות עם פסיק"><div id="rec"></div>
 <h3>✅ לוח משימות <small id="tcnt"></small></h3>
 <div id="tl"></div>
 <input id="tt" placeholder="משימה חדשה, למשל: להזמין ירקות">
@@ -317,7 +317,7 @@ function dx(){$("#dprev").innerHTML=""}
 function tb(){$("#tbl").innerHTML='<table style="width:100%;border-collapse:collapse;text-align:center"><tr><th></th>'+[100,200,300,400,500,600].map(x=>`<th>${x}</th>`).join("")+"</tr>"+TB.map(([nm,v])=>`<tr><td style="text-align:start;padding:6px 4px">${nm.replace(/ \(.*\)/,"")}</td>${v.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")+'<tr><th colspan=7 style="text-align:start;padding-top:12px">קינוחים</th></tr>'+dess(100).map(({name:nm},j)=>`<tr><td style="text-align:start;padding:6px 4px">${nm.replace(/ \(.*\)/,"")}</td>${[1,2,3,4,5,6].map(i=>`<td>${dess(i*100)[j].qty}</td>`).join("")}</tr>`).join("")+"</table>";$("#gn").oninput=cr}
 function tiles(){
  document.querySelectorAll("[data-k]").forEach(s=>{const k=s.dataset.k;
-  s.textContent=k==="exp"?items.filter(i=>{const n=days(i.exp);return n!==null&&n<=xdays()}).length+" דורשים בדיקה":k==="brd"?ORD.length+" הזמנות":k==="stf"?clist().length+" טבחים · "+K.filter(x=>!x.date||x.date>=td()).length+" אירועים קרובים":k==="kc"?clist().length+names(CH).length+names(CM).length+" עובדים":k==="ke"?K.length+" אירועים":k==="ev"?events.length+" אירועים":items.filter(i=>i.cat===k).length+" מוצרים"});xal();fzr()}
+  s.textContent=k==="exp"?items.filter(i=>{const n=days(i.exp);return n!==null&&n<=xdays()}).length+" דורשים בדיקה":k==="brd"?ORD.length+" הזמנות":k==="stf"?clist().length+" טבחים · "+K.filter(x=>!x.date||x.date>=td()).length+" אירועים קרובים":k==="kc"?clist().length+names(CH).length+names(CM).length+names(CE).length+" עובדים":k==="ke"?K.length+" אירועים":k==="ev"?events.length+" אירועים":items.filter(i=>i.cat===k).length+" מוצרים"});xal();fzr()}
 function fzr(){const m=n=>items.filter(i=>i.cat==="מקפיא"&&(n?(i.loc||"").trim()==="מקפיא "+n:true)).length;
  $("#fz").innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button class="tile ph ${n===8?"ph-f8":"ph-fz"}" style="--c:#14a3a3" onclick="fz(${n})"><span class="ic">❄️</span><b>מקפיא ${n===8?"עומד ":""}${n}</b><small>${m(n)} מוצרים</small></button>`).join("")+`<button class="tile ph ph-fz" style="--c:#14a3a3;grid-column:1/-1" onclick="fz(0)"><span class="ic">📋</span><span class="t"><b>כל המקפיא</b><small>${m(0)} מוצרים</small></span></button>`
  $("#fz").insertAdjacentHTML("afterbegin",'<button class="tile w" style="--c:#14a3a3" onclick="fpick()"><span class="ic">📦</span><span class="t"><b>מוצרים להכנסה למקפיא</b><small>בחירת מוצר, מקפיא וכמות</small></span></button>')}
@@ -608,28 +608,28 @@ $("#fl").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData
  db.collection("disp").onSnapshot(s=>{DSP=s.docs.map(d=>structuredClone(d.data()));dspr()});
  db.collection("plans").onSnapshot(s=>{PLANS=s.docs.map(d=>structuredClone(d.data()));skr()});
  db.collection("ord").onSnapshot(s=>{ORD=s.docs.map(d=>structuredClone(d.data()));tiles();orr()});
- db.collection("kcfg").onSnapshot(s=>{const arr=s.docs.map(x=>x.data()),d=arr.find(x=>x.id==="cooks"),u=arr.find(x=>x.id==="sup");if(d&&!dirtyC){CK=d.text||"";CH=d.heads||"";CM=d.mgrs||""}if(u&&u.phones&&!supD){SUP={...u.phones};spf()}tiles();kv()});
+ db.collection("kcfg").onSnapshot(s=>{const arr=s.docs.map(x=>x.data()),d=arr.find(x=>x.id==="cooks"),u=arr.find(x=>x.id==="sup");if(d&&!dirtyC){CK=d.text||"";CH=d.heads||"";CM=d.mgrs||"";CE=d.sets||""}if(u&&u.phones&&!supD){SUP={...u.phones};spf()}tiles();kv()});
 })();
 tb();
-let CH="",CM="";
+let CH="",CM="",CE="";
 const names=t=>[...new Set((t||"").split(/[\n,]/).map(x=>x.trim()).filter(Boolean))];
-const staff=k=>[...new Set([...(k.workers||[]),...names(k.head),...names(k.mgr)])];
-function rchips(){[["#rh","#rhc",CH],["#rm","#rmc",CM]].forEach(([i,c,t])=>{const cur=names($(i).value);$(c).innerHTML=names(t).filter(n=>!cur.includes(n)).map(n=>`<button type="button" class="kcb" data-in="${i}" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join("")})}
+const staff=k=>[...new Set([...(k.workers||[]),...names(k.head),...names(k.mgr),...names(k.set)])];
+function rchips(){[["#rh","#rhc",CH],["#rm","#rmc",CM],["#re","#rec",CE]].forEach(([i,c,t])=>{const cur=names($(i).value);$(c).innerHTML=names(t).filter(n=>!cur.includes(n)).map(n=>`<button type="button" class="kcb" data-in="${i}" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join("")})}
 const clist=()=>[...new Set(CK.split("\n").map(x=>x.trim()).filter(Boolean))];
 function ksw(v){ks=v;if(v==="ev")kss="list";kv();window.scrollTo(0,0)}
 function kv(){const m=$("#kmenu");if(!m)return;m.hidden=ks!=="";$("#kcooks").hidden=ks!=="cooks";$("#kevs").hidden=ks!=="ev";
  const t=$("#kct");if(document.activeElement!==t&&t.value!==CK)t.value=CK;
  if(t.scrollHeight>0){t.style.height="auto";t.style.height=Math.max(220,t.scrollHeight+2)+"px"}
-  [["#kch",CH],["#kcm",CM]].forEach(([i,v])=>{const e=$(i);if(document.activeElement!==e&&e.value!==v)e.value=v});
+  [["#kch",CH],["#kcm",CM],["#kce",CE]].forEach(([i,v])=>{const e=$(i);if(document.activeElement!==e&&e.value!==v)e.value=v});
  kb()}
 function saveC(){if(!db){$("#kcs").textContent="⚠ לא מחובר, לא נשמר";return}
  CK=$("#kct").value;dirtyC=1;const v=verC;$("#kcs").textContent="שומר...";
- CH=$("#kch").value;CM=$("#kcm").value;db.doc("kcfg/cooks").set({id:"cooks",text:CK,heads:CH,mgrs:CM}).then(()=>{if(v===verC){dirtyC=0;$("#kcs").textContent="✓ נשמר"}},()=>{$("#kcs").textContent="⚠ לא נשמר, בדקו חיבור";$("#kcs").style.color="#c0392b"})}
+ CH=$("#kch").value;CM=$("#kcm").value;CE=$("#kce").value;db.doc("kcfg/cooks").set({id:"cooks",text:CK,heads:CH,mgrs:CM,sets:CE}).then(()=>{if(v===verC){dirtyC=0;$("#kcs").textContent="✓ נשמר"}},()=>{$("#kcs").textContent="⚠ לא נשמר, בדקו חיבור";$("#kcs").style.color="#c0392b"})}
 let kct=0;
 $("#kct").addEventListener("input",()=>{verC++;dirtyC=1;CK=$("#kct").value;$("#kcs").textContent="...";$("#kcs").style.color="";clearTimeout(kct);kct=setTimeout(saveC,500);const t=$("#kct");t.style.height="auto";t.style.height=Math.max(220,t.scrollHeight+2)+"px"});
 $("#kct").addEventListener("change",()=>{clearTimeout(kct);saveC()});
 $("#kct").addEventListener("focusout",()=>{if(dirtyC){clearTimeout(kct);saveC()}setTimeout(()=>{tiles();kb()},0)});
-["#kch","#kcm"].forEach(i=>{const e=$(i);e.addEventListener("input",()=>{verC++;dirtyC=1;CH=$("#kch").value;CM=$("#kcm").value;clearTimeout(kct);kct=setTimeout(saveC,500)});e.addEventListener("change",()=>{clearTimeout(kct);saveC()})});
+["#kch","#kcm","#kce"].forEach(i=>{const e=$(i);e.addEventListener("input",()=>{verC++;dirtyC=1;CH=$("#kch").value;CM=$("#kcm").value;CE=$("#kce").value;clearTimeout(kct);kct=setTimeout(saveC,500)});e.addEventListener("change",()=>{clearTimeout(kct);saveC()})});
 let kss="list",kop="",kdw=[],kdt=[],kdy=0;
 const kst=(id,t,bad)=>{const e=$(id);e.textContent=t;e.style.color=bad?"#c0392b":""};
 function ksu(v){kss=v;kb();window.scrollTo(0,0)}
@@ -645,7 +645,7 @@ function kdel(id){const k=K.find(x=>x.id===id);ask("למחוק את "+((k&&k.nam
 function kopen(id){kop=id;kdy=0;kss="page";kst("#pst","");kfill();kb();window.scrollTo(0,0)}
 function kfill(){const e=K.find(x=>x.id===kop);if(!e)return;
  const set=(id,v)=>{const i=$(id);if(i!==document.activeElement)i.value=v};
- set("#pn",e.name||"");set("#pd",e.date||"");set("#pp",e.place||"");set("#pm",e.msgs||e.notes||"");set("#rh",e.head||"");set("#rm",e.mgr||"");rchips();
+ set("#pn",e.name||"");set("#pd",e.date||"");set("#pp",e.place||"");set("#pm",e.msgs||e.notes||"");set("#rh",e.head||"");set("#rm",e.mgr||"");set("#re",e.set||"");rchips();
  kdw=(e.workers||[]).slice();kdt=(e.tasks||[]).map(x=>({...x}));krw();kwd()}
 function kwd(){const d=$("#pd").value;$("#pwd").textContent=d?"· "+new Date(d).toLocaleDateString("he-IL",{weekday:"long"}):""}
 function krw(){$("#pw").innerHTML=kdw.map((w,i)=>`<div class="row"><input value="${esc(w)}" data-i="${i}"><button class="x" data-rm="${i}">✕</button></div>`).join("")||'<p class="m">עוד לא שובצו עובדים</p>';
@@ -658,7 +658,7 @@ function kdelp(){kdel(kop)}
 function addw(){const v=$("#pa").value.trim();if(!v)return;v.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!kdw.includes(x))kdw.push(x)});$("#pa").value="";kdy=1;kst("#pst","יש שינויים שלא נשמרו");krw()}
 function ktl(){const t0=td();
  $("#tcnt").textContent=kdt.length?"· "+kdt.filter(x=>!x.done).length+" פתוחות מתוך "+kdt.length:"";
- const opt=(v)=>{const ws=[...new Set([...kdw,...names($("#rh").value),...names($("#rm").value),...(v&&!kdw.includes(v)?[v]:[])])];return '<option value="">ללא אחראי</option>'+ws.map(n=>`<option value="${esc(n)}"${n===v?" selected":""}>${esc(n)}</option>`).join("")};
+ const opt=(v)=>{const ws=[...new Set([...kdw,...names($("#rh").value),...names($("#rm").value),...names($("#re").value),...(v&&!kdw.includes(v)?[v]:[])])];return '<option value="">ללא אחראי</option>'+ws.map(n=>`<option value="${esc(n)}"${n===v?" selected":""}>${esc(n)}</option>`).join("")};
  const cur=$("#tw").value;$("#tw").innerHTML=opt(cur);
  const ds=[...new Set(kdt.map(x=>x.d||""))].sort((a,b)=>a===""?1:b===""?-1:a<b?-1:1);
  $("#tl").innerHTML=ds.map(d=>{const ts=kdt.filter(x=>(x.d||"")===d),late=d&&d<t0&&ts.some(x=>!x.done);
@@ -666,7 +666,7 @@ function ktl(){const t0=td();
   return `<div class="tdh">${h}</div>`+ts.map(x=>`<div class="tk ${x.done?"done":""}"><div class="r1"><input type="checkbox" data-tc="${esc(x.id)}" ${x.done?"checked":""}><input data-tx="${esc(x.id)}" value="${esc(x.t)}"><button class="x" data-tr="${esc(x.id)}">✕</button></div><div class="r2"><input type="date" data-td="${esc(x.id)}" value="${esc(x.d||"")}"><select data-ta="${esc(x.id)}">${opt(x.w||"")}</select></div></div>`).join("")}).join("")||'<p class="m">עוד אין משימות לאירוע</p>'}
 function addt(){const v=$("#tt").value.trim();if(!v)return;kdt.push({id:uid(),t:v,d:$("#td").value||$("#pd").value||"",w:$("#tw").value,done:0});$("#tt").value="";kdy=1;kst("#pst","יש שינויים שלא נשמרו");ktl()}
 function psave(){const e=K.find(x=>x.id===kop);if(!e)return;if(!db){kst("#pst","⚠ לא מחובר, לא נשמר",1);return}
- addw();addt();const o={...e,name:$("#pn").value.trim()||"אירוע ללא שם",date:$("#pd").value,place:$("#pp").value.trim(),head:$("#rh").value.trim(),mgr:$("#rm").value.trim(),workers:kdw.map(x=>x.trim()).filter(Boolean),msgs:$("#pm").value,tasks:kdt.filter(x=>x.t.trim()).map(x=>({...x,t:x.t.trim()}))};delete o.notes;
+ addw();addt();const o={...e,name:$("#pn").value.trim()||"אירוע ללא שם",date:$("#pd").value,place:$("#pp").value.trim(),head:$("#rh").value.trim(),mgr:$("#rm").value.trim(),set:$("#re").value.trim(),workers:kdw.map(x=>x.trim()).filter(Boolean),msgs:$("#pm").value,tasks:kdt.filter(x=>x.t.trim()).map(x=>({...x,t:x.t.trim()}))};delete o.notes;
  kst("#pst","שומר...");
  db.doc("kev/"+o.id).set(o).then(()=>{kdy=0;K=K.map(x=>x.id===o.id?o:x);kdw=o.workers.slice();kdt=o.tasks.map(x=>({...x}));krw();kst("#pst",o.date?"✓ נשמר ועודכן ביומן":"✓ נשמר. כדי שיופיע ביומן צריך לבחור תאריך",!o.date);tiles();calR()},()=>kst("#pst","⚠ לא נשמר, בדקו חיבור ונסו שוב",1))}
 function nsave(){if(!db){kst("#nst","⚠ לא מחובר, לא נשמר",1);return}
@@ -681,7 +681,7 @@ function wkBuild(){const s=new Date(wk0+"T12:00:00"),e=new Date(s);e.setDate(e.g
  let t="📋 סידור עבודה לשבוע "+wdm(a)+" – "+wdm(b)+"\n",last="";
  if(!ev.length)t+="\nאין אירועים בשבוע הזה.";
  ev.forEach(x=>{if(x.date!==last){last=x.date;t+="\n━━━━━━━━━━\nיום "+DN[new Date(x.date+"T12:00:00").getDay()]+" · "+wdm(x.date)+"\n"}
-  t+="\n🎉 "+(x.name||"אירוע")+"\n"+(x.place?"📍 "+x.place+"\n":"")+(x.head?"🤵 רב מלצרים: "+x.head+"\n":"")+(x.mgr?"👔 מנהל אירוע: "+x.mgr+"\n":"")+((x.workers||[]).length?"👨‍🍳 "+x.workers.join(", ")+"\n":"👨‍🍳 עוד לא שובצו טבחים\n")+((x.msgs||"").trim()?"📝 "+x.msgs.trim()+"\n":"")});
+  t+="\n🎉 "+(x.name||"אירוע")+"\n"+(x.place?"📍 "+x.place+"\n":"")+(x.head?"🤵 רב מלצרים: "+x.head+"\n":"")+(x.mgr?"👔 מנהל אירוע: "+x.mgr+"\n":"")+(x.set?"🍽️ עריכה: "+x.set+"\n":"")+((x.workers||[]).length?"👨‍🍳 "+x.workers.join(", ")+"\n":"👨‍🍳 עוד לא שובצו טבחים\n")+((x.msgs||"").trim()?"📝 "+x.msgs.trim()+"\n":"")});
  return t.trim()}
 function wkR(force){if(!wk0){const d=new Date(td()+"T12:00:00");d.setDate(d.getDate()-d.getDay());wk0=iso(d)}
  const t=$("#wkt"),txt=wkBuild();if(force){t.value=txt;wkE=0}else if(!wkE&&document.activeElement!==t&&t.value!==txt)t.value=txt}
@@ -841,7 +841,7 @@ function cdata(d){const nm=x=>(x||"").trim().toLowerCase(),same=(a,b)=>a&&b&&(a=
 function ccard(c,i){const e=c.e,k=c.k,o=c.o,name=(e&&e.name)||(k&&k.name)||(o&&o.name)||"אירוע",date=(e&&e.date)||(k&&k.date)||(o&&o.date),place=(e&&e.venue)||(k&&k.place)||"",guests=(e&&e.guests)||(o&&o.portions)||0,key=(e?e.id:"")+"|"+(k?k.id:"")+"|"+(o?o.id:"");
  let h=`<div class="cc"><div class="cch"><b>${esc(name)}</b><small>📅 ${sDay(date)}${place?" · 📍 "+esc(place):""}${guests?" · 👥 "+guests+" מוזמנים":""}</small></div>`;
  if(e){const L=e.lines||[];h+=`<details class="cs" data-dk="e${key}"><summary>📦 ציוד — ${L.length} פריטים · יצאו ${L.filter(l=>l.out).length} · חזרו ${L.filter(l=>l.back).length}</summary>${L.map(l=>`<div class="cl">${l.back?"✅":l.out?"🚚":"⬜"} ${esc(l.name)} × ${esc(l.qty)}</div>`).join("")||'<p class="m">הרשימה ריקה</p>'}${e.notes?`<div class="cn">📝 ${esc(e.notes)}</div>`:""}<button type="button" onclick="openEv='${esc(e.id)}';render();window.scrollTo(0,0)">פתיחת רשימת הציוד</button></details>`}
- if(k){const w=k.workers||[],t=k.tasks||[];h+=`<div class="cs"><b>🗓️ סידור עבודה</b>${k.head?`<div class="cl">🤵 רב מלצרים: ${esc(k.head)}</div>`:""}${k.mgr?`<div class="cl">👔 מנהל אירוע: ${esc(k.mgr)}</div>`:""}<div class="m">👨‍🍳 טבחים</div>${w.length?`<div class="cl">${w.map(esc).join(" · ")}</div>`:'<p class="m" style="margin:4px 0">עוד לא שובצו טבחים</p>'}${(k.msgs||k.notes)?`<div class="cn">📝 ${esc(k.msgs||k.notes)}</div>`:""}${t.length?`<div class="m" style="margin:6px 0 2px">✅ משימות: ${t.filter(x=>x.done).length}/${t.length} בוצעו</div>`+t.map(x=>`<div class="cl">${x.done?"☑️":"⬜"} ${esc(x.t)}${x.d?" · "+wdm(x.d):""}${x.w?" · "+esc(x.w):""}</div>`).join(""):""}<button type="button" onclick="goK('${esc(k.id)}')">פתיחת סידור העבודה</button></div>`}
+ if(k){const w=k.workers||[],t=k.tasks||[];h+=`<div class="cs"><b>🗓️ סידור עבודה</b>${k.head?`<div class="cl">🤵 רב מלצרים: ${esc(k.head)}</div>`:""}${k.mgr?`<div class="cl">👔 מנהל אירוע: ${esc(k.mgr)}</div>`:""}${k.set?`<div class="cl">🍽️ עריכה: ${esc(k.set)}</div>`:""}<div class="m">👨‍🍳 טבחים</div>${w.length?`<div class="cl">${w.map(esc).join(" · ")}</div>`:'<p class="m" style="margin:4px 0">עוד לא שובצו טבחים</p>'}${(k.msgs||k.notes)?`<div class="cn">📝 ${esc(k.msgs||k.notes)}</div>`:""}${t.length?`<div class="m" style="margin:6px 0 2px">✅ משימות: ${t.filter(x=>x.done).length}/${t.length} בוצעו</div>`+t.map(x=>`<div class="cl">${x.done?"☑️":"⬜"} ${esc(x.t)}${x.d?" · "+wdm(x.d):""}${x.w?" · "+esc(x.w):""}</div>`).join(""):""}<button type="button" onclick="goK('${esc(k.id)}')">פתיחת סידור העבודה</button></div>`}
  if(o){const p=o.portions||0;h+=`<div class="cs"><b>🧾 הזמנות לספקים</b> <span class="m">(${p} מנות)</span>${p?SUPS.map(([kk,em,lb])=>`<div class="cl"><b>${em} ${lb}:</b> ${sLines(kk,{p,cloth:o.cloth,nap:o.nap}).map(([n,q,u])=>esc(n)+" "+q+(u==="יח׳"?" יח׳":"")).join(" · ")}</div>`).join(""):""}<button type="button" onclick="go('brd');oload('${esc(o.id)}')">פתיחת ההזמנה</button></div>`}
  return h+"</div>"}
 function goK(id){go("stf");ksw("ev");kopen(id)}
@@ -876,7 +876,7 @@ $("#kevp").addEventListener("input",e=>{kdy=1;kst("#pst","יש שינויים ש
 $("#pw").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){kdw.splice(+b.dataset.rm,1);kdy=1;kst("#pst","יש שינויים שלא נשמרו");krw()}});
 $("#pr").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){kdw.push(b.dataset.n);kdy=1;kst("#pst","יש שינויים שלא נשמרו");krw()}});
 $("#kevp").addEventListener("click",e=>{const b=e.target.closest("[data-in]");if(b){const i=$(b.dataset.in);i.value=[...names(i.value),b.dataset.n].join(", ");kdy=1;kst("#pst","יש שינויים שלא נשמרו");rchips();ktl()}});
-["#rh","#rm"].forEach(i=>$(i).addEventListener("input",()=>{rchips();ktl()}));
+["#rh","#rm","#re"].forEach(i=>$(i).addEventListener("input",()=>{rchips();ktl()}));
 $("#fi").cat.onchange=lb;$("#evd").addEventListener("focusout",()=>{if(pend){pend=0;setTimeout(render,0)}});$("#notes").onchange=()=>{const e=evx();if(e){e.notes=$("#notes").value;saveEv(e)}};render();
 </script>
 </body>
