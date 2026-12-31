@@ -1,7 +1,7 @@
 // Service worker: keeps the app itself available offline. Data is handled by db.js.
 // Pages and scripts are always fetched from the network first, so uploading a new version
 // is enough; nothing here needs a version bump unless the file list changes.
-const CACHE = "yahdav-2";
+const CACHE = "yahdav-3";
 const CODE = ["./", "config.js", "migrate-local.js", "db.js", "pwa.js", "pwa.css", "manifest.webmanifest"];
 const STATIC = ["fonts/heebo-hebrew-wght-normal.woff2", "fonts/heebo-latin-wght-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon.svg", "sketch/etzion.webp", "sketch/chuppah.webp"];
 const abs = p => new URL(p, self.registration.scope).href;
