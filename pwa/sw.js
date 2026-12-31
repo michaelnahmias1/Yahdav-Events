@@ -1,9 +1,10 @@
 // Service worker: keeps the app itself available offline. Data is handled by db.js.
 // Pages and scripts are always fetched from the network first, so uploading a new version
 // is enough; nothing here needs a version bump unless the file list changes.
-const CACHE = "yahdav-3";
+const CACHE = "yahdav-4";
 const CODE = ["./", "config.js", "migrate-local.js", "db.js", "pwa.js", "pwa.css", "manifest.webmanifest"];
-const STATIC = ["fonts/heebo-hebrew-wght-normal.woff2", "fonts/heebo-latin-wght-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon.svg", "sketch/etzion.webp", "sketch/chuppah.webp"];
+const STATIC = ["fonts/heebo-hebrew-wght-normal.woff2", "fonts/heebo-latin-wght-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon.svg", "sketch/etzion.webp", "sketch/chuppah.webp",
+  "sketch/be-bar.webp", "sketch/be-bg.webp", "sketch/be-bride.webp", "sketch/be-chair0.webp", "sketch/be-chair1.webp", "sketch/be-chair2.webp", "sketch/be-chair3.webp", "sketch/be-chairg0.webp", "sketch/be-chairg1.webp", "sketch/be-chairg2.webp", "sketch/be-chairg3.webp", "sketch/be-chuppah.webp", "sketch/be-ketubah.webp", "sketch/be-kitchen.webp", "sketch/be-mech.webp", "sketch/be-place.webp", "sketch/be-plant.webp", "sketch/be-round-e.webp", "sketch/be-round-k.webp", "sketch/be-round-m.webp", "sketch/be-round-r.webp", "sketch/be-round-w.webp", "sketch/be-stage.webp", "sketch/be-station.webp", "sketch/be-table-e.webp", "sketch/be-table-k.webp", "sketch/be-table-m.webp", "sketch/be-table-r.webp", "sketch/be-table-w.webp"];
 const abs = p => new URL(p, self.registration.scope).href;
 
 self.addEventListener("install", e => {
