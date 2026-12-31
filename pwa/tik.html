@@ -187,8 +187,8 @@ const beTx=(x,y,z,s,f="#222")=>`<text x="${x}" y="${y+z*.35}" font-size="${z}" f
 const beObj=(k,x,y)=>`<rect x="${x-38}" y="${y-38}" width="76" height="76" rx="8" fill="#ffe9a8" stroke="#a8820a" stroke-width="2.5"/>`+(k==="chair"?beTx(x,y-11,18,"כסא")+beTx(x,y+11,18,"כלה"):beTx(x,y,18,SKO[k]));
 function beHall(p){const S=p.mode!=="mix",Q=(x,y,w,h,f,c,sw=2,r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
  return`<rect x="0" y="${skV[1]}" width="${BEW}" height="${skV[3]}" fill="#f8f6f0"/>`+Q(20,20,1130,851,"#fff","#33415c",7,6)+'<rect x="895" y="12" width="120" height="16" fill="#fff"/><path d="M895-28V24M1015-28V24" stroke="#e8710a" stroke-width="6"/><path d="M955-30V34M943 22L955 38L967 22" stroke="#33415c" stroke-width="4" fill="none"/>'+beTx(955,64,26,"כניסה","#33415c")
- +Q(34,478,420,379,"#fbe6ef","#d08aa8")+beTx(190,672,30,"רחבת ריקודים","#8b355c")+(S?beTx(190,710,30,"בנות","#8b355c"):"")+Q(480,470,212,276,"#dfe9f8","#87a3cf")+beTx(586,592,27,"רחבת ריקודים","#2b4f86")+(S?beTx(586,628,27,"בנים","#2b4f86"):"")+Q(480,762,212,95,"#fff0cc","#cfa64a")+beTx(586,809,25,"במה לתזמורת","#7a5a10")
- +(p.obj?.chair?"":beObj("chair",190,553))+(S?'<path d="M467 855V470C470 418 592 440 600 312" fill="none" stroke="#6f55a8" stroke-width="5" stroke-dasharray="16 9"/>'+beTx(648,372,23,"מחיצה","#6f55a8"):"")+BEP.map(([x,y])=>`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="2" fill="#222" stroke="#fff" stroke-width="2"/>`).join("")}
+ +'<g transform="translate(14 0)">'+Q(34,478,420,379,"#fbe6ef","#d08aa8")+beTx(190,672,30,"רחבת ריקודים","#8b355c")+(S?beTx(190,710,30,"בנות","#8b355c"):"")+Q(480,470,212,276,"#dfe9f8","#87a3cf")+beTx(586,592,27,"רחבת ריקודים","#2b4f86")+(S?beTx(586,628,27,"בנים","#2b4f86"):"")+Q(480,762,212,95,"#fff0cc","#cfa64a")+beTx(586,809,25,"במה לתזמורת","#7a5a10")
+ +(p.obj?.chair?"":beObj("chair",190,553))+(S?'<path d="M467 855V470C470 418 592 440 600 312" fill="none" stroke="#6f55a8" stroke-width="5" stroke-dasharray="16 9"/>'+beTx(648,372,23,"מחיצה","#6f55a8"):"")+"</g>"+BEP.map(([x,y])=>`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="2" fill="#222" stroke="#fff" stroke-width="2"/>`).join("")}
 // תוכנית אולם טדי: קיר המטבח משמאל (צד הבמה), הפואיה והכניסה הראשית מימין, הכניסה המזרחית למטה. הקירות נמתחים לפי גודל הסידור.
 const skLim=(p,m)=>skTd(p)?[skV[0]+m,skV[1]+m,skV[0]+skV[2]-m,skV[1]+skV[3]-m]:[m,m,SKW-m,SKH-m],skCl=(v,a,b)=>Math.round(Math.max(a,Math.min(v,b)));
 // תחנות קבלת הפנים מוגדלות, וברחבת הכניסה של טדי עוד יותר, כי שם יש מקום
@@ -262,11 +262,16 @@ function skORem(k){const p=skp(),o={...(p.obj||{})};delete o[k];p.obj=o;p[k]=fal
 function skORot(k){const p=skp(),o=p.obj[k];if(skEz(p))ezTurn(p,o,k);else o.a=((o.a||0)+45)%360;sks(p);skr()}
 function skStMove(i){skst={name:skp().stn[i].name,i};skpl="st";$("#qm").hidden=true;skr()}
 function skStDel(i){const p=skp();p.stn.splice(i,1);sks(p);$("#qm").hidden=true;skr()}
+// מקום פנוי באמת לבר: בודקים מול השולחנות כפי שהם מונחים עכשיו, ולא מול מקומות ששמורים לשולחנות שעוד לא הוקמו
+const skBarHit=(p,s)=>{const E=skEz(p),A=((s.a||0)-(E?28:0))*Math.PI/180,c=Math.abs(Math.cos(A)),n=Math.abs(Math.sin(A)),T=E?30:38,w=38*c+24*n+T,h=38*n+24*c+T;return[...skPos(p).values()].some(([x,y])=>{let d=[x+50-s.x,y+50-s.y];if(E)d=ezV(...d);return Math.abs(d[0])<w&&Math.abs(d[1])<h})};
+// לחיצה ליד מקום ריק של שולחן מניחה את הבר בדיוק במרכז המקום
+const skBarSlot=(p,s)=>{const P=[...skPos(p).values()],q=["a","b"].flatMap(k=>skSlots(p,k)).filter(([x,y])=>!P.some(([a,b])=>skNear(a,b,x,y,80))).map(([x,y])=>[Math.hypot(x+50-s.x,y+50-s.y),x+50,y+50]).sort((a,b)=>a[0]-b[0])[0];return q&&q[0]<50?q:null};
 function skClick(e){const p=skp();if(Date.now()-skSkip<400)return;
  if(skpl==="st"){const r=skBox(e.currentTarget),l=skLim(p,skTd(p)?52:45),s={name:skst.name,x:skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2]),y:skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])},old=p.stn||[];
-  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;if(skEz(p))ezSnap(p,s,"st",old.filter((_,i)=>i!==skst.i));else s.a=corner??(skst.i<0?0:old[skst.i].a||0);
+  const L=s.x<300,Rt=s.x>SKW-300&&s.x<=SKW,T=s.y<250,B=s.y>SKH-250,corner=(L&&T)||(Rt&&B)?-45:(Rt&&T)||(L&&B)?45:null;const oth=old.filter((_,i)=>i!==skst.i),pp={...p,stn:oth},sl=skBarSlot(pp,s);if(sl){[,s.x,s.y]=sl;s.a=skEz(p)?28:0}else if(skEz(p))ezSnap(p,s,"st",oth);else s.a=corner??(skst.i<0?0:old[skst.i].a||0);
+  const clear=!beHit(p,s.x,s.y,50)&&!skBarHit(pp,s);if(clear&&p.t.length)skPos(pp).forEach(([x,y],t)=>{t.x=x;t.y=y});
   p.stn=skst.i<0?[...old,s]:old.map((o,i)=>i===skst.i?s:o);
-  if(!skFits(p)||beHit(p,s.x,s.y,50)||p.t.some(t=>t.x!=null&&skNear(t.x+50,t.y+50,s.x,s.y,75))){p.stn=old;box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
+  if(!clear&&(!skFits(p)||beHit(p,s.x,s.y,50)||p.t.some(t=>t.x!=null&&skNear(t.x+50,t.y+50,s.x,s.y,75)))){p.stn=old;box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
   skpl="";sks(p);skr();return}
  if(skmv>=0){const r=skBox(e.currentTarget),l=skLim(p,50),x=skCl((e.clientX-r.left)*SKW/r.width,l[0],l[2])-50,y=skCl((e.clientY-r.top)*SKH/r.height,l[1],l[3])-50,t=p.t[skmv];
   skFreeze(p);if(skBusy(p,t,x,y)){box("<h3>המקום תפוס</h3><p>לחצו על מקום פנוי.</p>");return}
@@ -316,7 +321,7 @@ async function skSendPdf(p,cv,W,H){
 function skAdd(s){const p=skp();if(p.t.filter(t=>t.s===s&&t.x==null).length>=skFree(p,s).length){box("<h3>אין מקום לעוד שולחן בצד הזה</h3>");return}p.t.push({s,p:p.per,r:false,n:0});skRenum(p);sks(p);skr()}
 function skT(i){const p=skp(),t=p.t[i];box(`<h3>שולחן ${esc(t.n)}</h3><label>שם / רישום לשולחן<input id="sktname" maxlength="22" placeholder="לדוגמה: משפחה כלה" value="${esc(t.label||"").replace(/"/g,"&quot;")}"></label>${num("tp","כמה מושבים בשולחן",+t.p)}${num("tc","כמה יושבים",+t.c||0)}<label>צד<select id="ts"><option value="a" ${t.s==="a"?"selected":""}>${skn(p,"a")}</option><option value="b" ${t.s==="b"?"selected":""}>${skn(p,"b")}</option></select></label><label>סוג שולחן<select id="tr"><option value="">רגיל</option>${Object.keys(SKT).map(k=>`<option value="${k}" ${skk(t)===k?"selected":""}>${SKT[k][0]}</option>`).join("")}</select></label><label>כלים (רק לשולחן ילדים או משמחים)<select id="td2"><option value="">לפי האירוע</option>${["רגילים","חד פעמי"].map(o=>`<option ${t.d===o?"selected":""}>${o}</option>`).join("")}</select></label><button type="button" onclick="skSave(${i})">שמירה</button><button type="button" onclick="skRem(${i})">הורדת השולחן</button>`)}
 function skSave(i){const p=skp(),t=p.t[i],moved=t.s!==$("#ts").value;if(moved&&p.t.filter(x=>x.s===$("#ts").value).length>=skSlots(p,$("#ts").value).length){$("#qerr").textContent="אין מקום בצד השני";return}t.p=Math.max(0,+$("#tp").value||0);t.c=Math.max(0,Math.min(+$("#tc").value||0,t.p));t.label=$("#sktname").value.trim();t.s=$("#ts").value;const k=$("#tr").value;t.r=k==="r";t.k=k==="r"?"":k;t.d=$("#td2").value;skRenum(p);sks(p);$("#qm").hidden=true;skr()}
-function skRem(i){const p=skp();p.t.splice(i,1);skRenum(p);sks(p);$("#qm").hidden=true;skr()}
+function skRem(i){const p=skp();skFreeze(p);p.t.splice(i,1);skRenum(p);sks(p);$("#qm").hidden=true;skr()}
 function skDel(){box(`<h3>לנקות את הסקיצה?</h3><p>כל השולחנות והמיקומים יימחקו.</p><button type="button" class="go" onclick="skDelOk()">כן, לנקות</button>`)}
 function skDelOk(){const p=skp();p.t=[];p.obj={};p.stn=[];p.note="";p.kp=p.kpOut=false;skpl="";skmv=-1;sks(p);$("#qm").hidden=true;skr()}
 </script>
