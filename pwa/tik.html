@@ -192,10 +192,10 @@ function beRec(p){const L='stroke="#33415c" stroke-width="7" stroke-linejoin="ro
  return'<rect x="20" y="-330" width="1130" height="262" fill="#fff6df"/><path d="M400-330V-385H528V-330Z" fill="#fff6df"/>'+beTx(464,-352,26,"מטבח","#33415c")
  +'<path d="M885-330V-385H955V-330Z" fill="#fff"/><path d="M885-371H955M885-357H955M885-343H955" stroke="#33415c" stroke-width="3"/>'+beTx(920,-306,21,"מדרגות","#33415c")
  +'<rect x="20" y="-70" width="1130" height="941" rx="6" fill="#fff"/>'
- +rm(20,42,"#e9ebf0","#33415c")+rm(803,77,"#e9ebf0","#33415c")+rm(120,85,"#f3e8fb","#7e4a9e")+rm(205,232,"#e0f2f1","#0f766e")+rm(437,246,"#e0f2f1","#0f766e")
+ +rm(20,42,"#e9ebf0","#33415c")+rm(803,150,"#e9ebf0","#33415c")+rm(120,85,"#f3e8fb","#7e4a9e")+rm(205,232,"#e0f2f1","#0f766e")+rm(437,246,"#e0f2f1","#0f766e")
  +beTx(162,-130,21,"חדר","#5f3280")+beTx(162,-105,21,"ייחוד","#5f3280")+beTx(321,-117,26,"שירותי נשים","#0f5f59")+beTx(560,-117,26,"שירותי בנים","#0f5f59")
  +`<path d="M20-330H400V-385M528-385V-330H885V-385M955-385V-330H1150V871H20V-160" fill="none" ${L}/><path d="M20-70H1150" ${L}/>`
- +door(162,"#f3e8fb")+door(371,"#e0f2f1")+door(603,"#e0f2f1")+ent(62,120,22)+ent(683,803)+ent(895,1015)+sink(255)+sink(487)
+ +door(162,"#f3e8fb")+door(371,"#e0f2f1")+door(603,"#e0f2f1")+ent(62,120,22)+ent(683,803)+ent(970,1090)+sink(255)+sink(487)
  +'<path d="M8-245H72M58-259L74-245L58-231" stroke="#e8710a" stroke-width="6" fill="none"/>'+beTx(122,-245,26,"כניסה","#33415c")+beTx(610,-245,42,"קבלת פנים","#a06a00")
  +(p.obj?.chup?"":`<g transform="rotate(45 1092 -272)">${beObj("chup",1092,-272)}</g>`)}
 function beHall(p){const S=p.mode!=="mix",Q=(x,y,w,h,f,c,sw=2,r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
