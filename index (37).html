@@ -672,6 +672,7 @@ function skFill(){const p=skp(),na=Math.floor(+$("#ga").value)||0,nb=Math.floor(
  if(na>ca||nb>cb){$("#qerr").textContent=`המקסימום: ${skn(p,"a")} ${ca}, ${skn(p,"b")} ${cb}`;return}
  const mk=(s,n)=>[...Array(n)].map((_,i)=>({s,p:per,r:i>=n-r,n:0}));
  p.per=per;p.dish=$("#sdh").value;const old=p.t;p.t=[...mk("a",na),...mk("b",nb),...skKs(p)];skRenum(p);const er=skMark(p);if(er){p.t=old;$("#qerr").textContent=er;return}sks(p);$("#qm").hidden=true;skr()}
+const skFn=p=>["סקיצה",(p.name||"").trim(),p.date&&fd(p.date).replace(/\//g,".")].filter(Boolean).join(" ");
 // פרטי האירוע בראש הקובץ: שורות גדולות, שנשברות לפי הרוחב
 function skHead(p,W){const k=W/1352,m=document.createElement("canvas").getContext("2d"),L=[],F=(z,b)=>`${b?"bold ":""}${Math.round(z*k)}px Arial`;
  const add=(parts,z,b,c,sep="   |   ")=>{m.font=F(z,b);let l="";for(const x of parts){const n=l?l+sep+x:x;if(l&&m.measureText(n).width>W-60*k){L.push([l,z,b,c]);l=x}else l=n}if(l)L.push([l,z,b,c])};
@@ -690,7 +691,7 @@ async function skPdf(){const p=skp(),el=$("#sksvg").cloneNode(true);el.setAttrib
  add("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
  obj(4,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);obj(5,`<</Length ${cs.length}>>`,cs);
  const x=len;add(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
- const blob=new Blob(parts,{type:"application/pdf"}),name=`סקיצה ${p.name}.pdf`.replace(/[\/\\:*?"<>|]/g," ");
+ const blob=new Blob(parts,{type:"application/pdf"}),name=`${skFn(p)}.pdf`.replace(/[\/\\:*?"<>|]/g," ");
  const pf=new File([blob],name,{type:"application/pdf"});
  if(navigator.canShare&&navigator.canShare({files:[pf]}))try{await navigator.share({files:[pf]});return}catch(e){if(e.name==="AbortError")return}
  try{const dl=window.claude?await window.claude.use("downloads"):null;if(dl)await dl.save({filename:name,data:blob});else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}}catch(e){box('<h3>הקובץ לא נשמר</h3><p>אפשר לנסות שוב.</p>')}}

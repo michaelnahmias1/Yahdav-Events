@@ -340,6 +340,7 @@ function skFill(){const p=skp(),na=Math.floor(+$("#ga").value)||0,nb=Math.floor(
  if(na>ca||nb>cb){$("#qerr").textContent=`המקסימום: ${skn(p,"a")} ${ca}, ${skn(p,"b")} ${cb}`;return}
  const mk=(s,n)=>[...Array(n)].map((_,i)=>({s,p:per,r:i>=n-r,n:0}));
  p.per=per;p.dish=$("#sdh").value;const old=p.t;p.t=[...mk("a",na),...mk("b",nb),...skKs(p)];skRenum(p);const er=skMark(p);if(er){p.t=old;$("#qerr").textContent=er;return}sks(p);$("#qm").hidden=true;skr()}
+const skFn=p=>["סקיצה",(p.name||"").trim(),p.date&&fd(p.date).replace(/\//g,".")].filter(Boolean).join(" ");
 // פרטי האירוע בראש הקובץ: שורות גדולות, שנשברות לפי הרוחב
 function skHead(p,W){const k=W/1352,m=document.createElement("canvas").getContext("2d"),L=[],F=(z,b)=>`${b?"bold ":""}${Math.round(z*k)}px Arial`;
  const add=(parts,z,b,c,sep="   |   ")=>{m.font=F(z,b);let l="";for(const x of parts){const n=l?l+sep+x:x;if(l&&m.measureText(n).width>W-60*k){L.push([l,z,b,c]);l=x}else l=n}if(l)L.push([l,z,b,c])};
@@ -354,7 +355,7 @@ async function skPdf(asPdf){const p=skp(),el=$("#sksvg").cloneNode(true);el.setA
  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
  const cv=document.createElement("canvas");const Q=Math.min(4,Math.sqrt((/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)?16e6:24e6)/(W*H)));cv.width=Math.floor(W*Q);cv.height=Math.floor(H*Q);const g=cv.getContext("2d");g.scale(cv.width/W,cv.height/H);g.fillStyle="#fff";g.fillRect(0,0,W,H);await skImgs(g,pics,HD.h);g.drawImage(img,0,HD.h,W,H-HD.h);HD.draw(g);
  if(asPdf)return skSendPdf(p,cv,W,H);
- if(await SKC.save?.(`סקיצה ${p.name}.jpg`,await new Promise(r=>cv.toBlob(r,"image/jpeg",.93))))return;
+ if(await SKC.save?.(`${skFn(p)}.jpg`,await new Promise(r=>cv.toBlob(r,"image/jpeg",.93))))return;
  box(`<p>לחיצה ארוכה על התמונה שומרת או משתפת אותה.</p><img alt="הסקיצה" style="width:100%" src="${cv.toDataURL("image/jpeg",.93)}">`)}
 async function skSendPdf(p,cv,W,H){
  const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),c=>c.charCodeAt(0));
@@ -362,7 +363,7 @@ async function skSendPdf(p,cv,W,H){
  add("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
  obj(4,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);obj(5,`<</Length ${cs.length}>>`,cs);
  const x=len;add(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
- const blob=new Blob(parts,{type:"application/pdf"}),name=`סקיצה ${p.name}.pdf`.replace(/[\/\\:*?"<>|]/g," ");
+ const blob=new Blob(parts,{type:"application/pdf"}),name=`${skFn(p)}.pdf`.replace(/[\/\\:*?"<>|]/g," ");
  if(!await SKC.save?.(name,blob))box("<p>אי אפשר לשמור כאן PDF. אפשר לשמור את הסקיצה כתמונה.</p>")}
 function skAdd(s){const p=skp();if(skRg(p,s).filter(t=>t.x==null).length>=skFree(p,s).length){box("<h3>אין מקום לעוד שולחן בצד הזה</h3>");return}p.t.push({s,p:p.per,r:false,n:0});skRenum(p);sks(p);skr()}
 function skT(i){const p=skp(),t=p.t[i];box(`<h3>${t.j?"שולחן אבירים":"שולחן"} ${esc(t.n)}</h3><label>שם / רישום לשולחן<input id="sktname" maxlength="22" placeholder="לדוגמה: משפחה כלה" value="${esc(t.label||"").replace(/"/g,"&quot;")}"></label>${t.j?num("kg","כמה מוזמנים ישבו בשולחן",+t.c||+t.p)+`<p id="kinf" style="font-weight:700">${skKTx(+t.c||+t.p)}</p>`:num("tp","כמה מושבים בשולחן",+t.p)+num("tc","כמה יושבים",+t.c||0)}<label>צד<select id="ts"><option value="a" ${t.s==="a"?"selected":""}>${skn(p,"a")}</option><option value="b" ${t.s==="b"?"selected":""}>${skn(p,"b")}</option></select></label><label>סוג שולחן<select id="tr"><option value="">רגיל</option>${Object.keys(SKT).map(k=>`<option value="${k}" ${skk(t)===k?"selected":""}>${SKT[k][0]}</option>`).join("")}</select></label><label>כלים (רק לשולחן ילדים או משמחים)<select id="td2"><option value="">לפי האירוע</option>${["רגילים","חד פעמי"].map(o=>`<option ${t.d===o?"selected":""}>${o}</option>`).join("")}</select></label><button type="button" onclick="skSave(${i})">שמירה</button>${t.j?`<button type="button" onclick="skKRot(${i})">סיבוב השולחן</button>`:""}<button type="button" onclick="skRem(${i})">הורדת השולחן</button>`);if(t.j)$("#kg").addEventListener("input",skKLive)}
