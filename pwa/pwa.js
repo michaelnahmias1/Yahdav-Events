@@ -66,6 +66,22 @@ part("client files", () => {
     .then(r => r.ok ? r.json() : false).then(ok => { if (ok === true) { tile.hidden = false; localStorage.setItem(KEY, "1") } }).catch(() => {});
 });
 
+// Seating by guest name (hosh.html) opens only with the owner's own code. Once that code exists, the tile shows only on managers' devices and where it was already opened.
+part("guest seating", () => {
+  const home = document.getElementById("home"), C = window.APP_CONFIG || {}, mine = get(() => localStorage.getItem("yh-tile"));
+  if (!home || !C.SUPABASE_URL) return;
+  const tile = el("button", "pwa-guests", '<span class="ic">🪑</span><span class="t"><b>סידורי הושבה</b><small>מוזמנים, הזמנות ודיילת. סגור עם קוד</small></span>');
+  tile.type = "button"; tile.className = "tile w"; tile.style.setProperty("--c", "#6c6a1c"); tile.hidden = !mine;
+  tile.onclick = () => { location.href = "hosh.html" };
+  const c = document.getElementById("pwa-clients");
+  if (c) c.after(tile); else home.insertBefore(tile, home.querySelector(".tile.w"));
+  if (mine) return;
+  const code = get(() => JSON.parse(localStorage.getItem("yf-code")), "") || get(() => localStorage.getItem("app-code"), "") || "";
+  const ask = (fn, b) => fetch(C.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(b) });
+  // Before db/hosh.sql has run there is no gs_state, and only a manager's code passes cf_list; the tile then leads to the activation steps.
+  ask("gs_state", { p_code: code }).then(async r => { if (r.ok) tile.hidden = !(await r.json()).mgr; else if (r.status === 404 && code) tile.hidden = !(await ask("cf_list", { p_code: code })).ok }).catch(() => {});
+});
+
 part("install", () => {
   const home = document.getElementById("home");
   if (app || !home) return;

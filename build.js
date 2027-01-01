@@ -65,4 +65,13 @@ fs.rmSync("dist", { recursive: true, force: true });
 fs.cpSync("pwa", "dist", { recursive: true });
 for (const x of ["config.js", "migrate-local.js"]) fs.copyFileSync(x, path.join("dist", x));
 fs.writeFileSync("dist/index.html", html);
+// The guest-seating page draws the same sketches: it takes the sketch code from tik.html. It must never stop the app itself from going online.
+fs.copyFileSync("db/hosh.sql", "dist/hosh.sql");
+try {
+  const tik = fs.readFileSync("pwa/tik.html", "utf8"), cut = (re, what) => { const m = tik.match(re); if (!m) throw new Error(what + " not found in tik.html"); return m[1] };
+  const code = cut(/(const \$=s=>[\s\S]*?)\n<\/script>/, "sketch code") + "\n" + cut(/\n(const S=x=>[^\n]*\nconst cleanPlan=[\s\S]*?)\nconst norm=/, "cleanPlan");
+  const page = fs.readFileSync("pwa/hosh.html", "utf8").replace("/*SKETCH*/", () => code);
+  for (const m of page.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1]);
+  fs.writeFileSync("dist/hosh.html", page);
+} catch (e) { console.warn("WARNING: the guest-seating page is damaged: " + e.message) }
 console.log(`built from ${f}, offline editing: ${offline ? "on" : "off"}`);
