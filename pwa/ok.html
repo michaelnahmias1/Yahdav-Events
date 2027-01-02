@@ -18,7 +18,9 @@ const C=window.APP_CONFIG||{},TK=(location.hash.match(/^#([0-9a-f]{20})$/)||[])[
 const api=async(f,b)=>{const r=await fetch(C.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}),t=await r.text();if(!r.ok){let x="";try{x=JSON.parse(t).message}catch(_){}throw Error(x||"server")}return t?JSON.parse(t):null};
 let D,A,done=false;const n=v=>Math.max(0,Math.floor(+v)||0),tot=()=>A.c+A.w;
 const day=d=>{const x=new Date(d+"T12:00");return isNaN(x)?"":"יום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][x.getDay()]+", "+d.split("-").reverse().join(".")};
-const waze=()=>{const v=String(D.e.waze||"").trim();return/^https?:\/\//i.test(v)?v:v||D.e.place?"https://waze.com/ul?q="+encodeURIComponent(v||D.e.place)+"&navigate=yes":""};
+// יעד הניווט לפי האולם, בשמות שבהם המקומות רשומים ב-Waze. "טדי" לבד מוביל לאצטדיון, לכן תמיד עם בנייני האומה
+const wzT=(v,pl)=>v||(/עציון/.test(pl)?"מאהל אירועים כפר עציון":/טדי/.test(pl)?"בנייני האומה - אולם טדי":pl)||"";
+const waze=()=>{const v=String(D.e.waze||"").trim(),t=wzT(v,D.e.place||"");return/^https?:\/\//i.test(v)?v:t?"https://waze.com/ul?q="+encodeURIComponent(t)+"&navigate=yes":""};
 const head=()=>`<p>שלום ${e(D.n)},</p><p class="mu" style="margin:0">החתונה של</p><h1>${e(D.e.names||"החתן והכלה")}</h1><p>${[D.e.date&&day(D.e.date),D.e.time&&"בשעה "+D.e.time].filter(Boolean).map(e).join(", ")}${D.e.place?"<br>"+e(D.e.place):""}</p>`;
 const ln=(k,t)=>`<div class="ln"><span>${t}</span><div><button data-d="-1" data-k="${k}" aria-label="פחות ${t}">−</button><b aria-live="polite">${A[k]}</b><button data-d="1" data-k="${k}" aria-label="עוד ${t}">+</button></div></div>`;
 const table=()=>{const a=D.c?D.t:0,b=D.w?D.u:0;return!D.sep?D.t?"שולחן "+D.t:"":[a&&"גברים: שולחן "+a,b&&"נשים: שולחן "+b].filter(Boolean).join(", ")};
