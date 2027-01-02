@@ -70,7 +70,7 @@ part("client files", () => {
 part("guest seating", () => {
   const home = document.getElementById("home"), C = window.APP_CONFIG || {}, mine = get(() => localStorage.getItem("yh-tile"));
   if (!home || !C.SUPABASE_URL) return;
-  const tile = el("button", "pwa-guests", '<span class="ic">🪑</span><span class="t"><b>סידורי הושבה</b><small>מוזמנים, הזמנות ודיילת. סגור עם קוד</small></span>');
+  const tile = el("button", "pwa-guests", '<span class="ic">🪑</span><span class="t"><b>סידורי הושבה</b><small>מוזמנים, הזמנות ומארחת. סגור עם קוד</small></span>');
   tile.type = "button"; tile.className = "tile w"; tile.style.setProperty("--c", "#6c6a1c"); tile.hidden = !mine;
   tile.onclick = () => { location.href = "hosh.html" };
   const c = document.getElementById("pwa-clients");
